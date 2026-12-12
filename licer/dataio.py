@@ -242,7 +242,10 @@ def load_all(data_dir):
             problems.append(f"{name}: empty or unreadable, skipped")
             continue
         cols = {(k or "").strip() for k in rows[0].keys()}
-        if {"HomeTeam", "AwayTeam", "FTHG", "FTAG"} <= cols:
+        if {"HomeTeam", "AwayTeam"} <= cols:
+            # No FTHG/FTAG required: football-data.co.uk's fixtures.csv has no
+            # score columns at all, and _row_to_match tolerates their absence
+            # (scores become None, so the row counts as a fixture, not played).
             parser = _row_to_match
         elif {"homeTeam", "awayTeam", "FTHG", "FTAG", "matchDate"} <= cols:
             parser = _row_to_match_footystats
@@ -279,6 +282,16 @@ def resolve_team(name, candidates):
         return low[name.lower()]
     hit = difflib.get_close_matches(name.lower(), list(low), n=1, cutoff=0.72)
     return low[hit[0]] if hit else None
+
+
+def crest_slug(name):
+    """File stem for a club's crest image: lower-case letters/digits only.
+
+    Must match web/components/Manifest.tsx (crestSlug) and
+    tools/fetch_crests.py (slug) exactly, so the browser manifest, the
+    /crest/{name} route in server/app.py and the files on disk all agree.
+    """
+    return "".join(ch for ch in (name or "").lower() if "a" <= ch <= "z" or "0" <= ch <= "9")
 
 
 def append_live_result(data_dir, m):

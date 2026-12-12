@@ -48,6 +48,8 @@ web/public/music/*
 # Written by tools/fetch_fixtures.py, refreshed near matchday. Generated, and
 # stale within days, so it does not belong in version control.
 data/_upcoming_fixtures.csv
+# football-data.co.uk's fixtures.csv, same reasoning: the next few days only.
+data/fixtures.csv
 
 # --- node ------------------------------------------------------------------
 node_modules/

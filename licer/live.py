@@ -11,6 +11,7 @@ request limit being reached shows up as a plain message instead of freezing
 or crashing the app.
 """
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,6 +20,7 @@ from datetime import datetime
 from . import dataio
 
 BASE = "https://v3.football.api-sports.io"
+KEY_ENV = "LICER_API_FOOTBALL_KEY"
 
 # Codes API-Football uses for a fixture's status.
 FINISHED = {"FT", "AET", "PEN"}
@@ -27,6 +29,16 @@ IN_PLAY = {"1H", "HT", "2H", "ET", "P", "BT", "SUSP", "INT", "LIVE"}
 
 class LiveError(Exception):
     """Anything that stops a live-scores request from succeeding."""
+
+
+def stored_key(settings):
+    """The live-scores key. The environment variable wins, so it can be kept
+    out of the settings file entirely - same rule as the other two feeds.
+    server/app.py imports this as licer.live.stored_key."""
+    env = (os.environ.get(KEY_ENV) or "").strip()
+    if env:
+        return env
+    return (settings.get("live_api_key") or "").strip()
 
 
 def _get(path, api_key, params=None, timeout=12):
@@ -147,7 +159,7 @@ class LiveMonitor:
 
     def poll(self):
         s = self.state.settings
-        key = (s.get("live_api_key") or "").strip()
+        key = stored_key(s)
         if not s.get("live_enabled") or not key:
             return
         try:
@@ -193,7 +205,7 @@ class LiveMonitor:
 
     def statistics_for(self, fixture_id):
         s = self.state.settings
-        key = (s.get("live_api_key") or "").strip()
+        key = stored_key(s)
         if not key:
             return {}
         try:
@@ -205,7 +217,7 @@ class LiveMonitor:
 
     def test_connection(self):
         """Used by the Settings page's 'Test connection' button."""
-        key = (self.state.settings.get("live_api_key") or "").strip()
+        key = stored_key(self.state.settings)
         if not key:
             return False, "No API key entered yet."
         try:
