@@ -1,0 +1,227 @@
+"""Settings: data, security and defaults."""
+import os
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel,
+                               QLineEdit, QPushButton, QScrollArea, QSpinBox,
+                               QVBoxLayout, QWidget)
+
+from ..config import APP_NAME, CRESTS_DIR, DATA_DIR, LEAGUES, VERSION
+from ..live import LiveMonitor
+from ..security import MIN_LENGTH
+from . import theme
+from .widgets import card, cell, clear_crest_cache, make_table
+
+
+class SettingsPage(QWidget):
+    def __init__(self, state, on_reload, live_monitor=None):
+        super().__init__()
+        self.state = state
+        self.on_reload = on_reload
+        self.live = live_monitor or LiveMonitor(state)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(18, 8, 18, 12)
+        title = QLabel("Settings")
+        title.setObjectName("h1")
+        root.addWidget(title)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        self.lay = QVBoxLayout(body)
+        self.lay.setContentsMargins(0, 0, 6, 0)
+        self.lay.setSpacing(12)
+        scroll.setWidget(body)
+        root.addWidget(scroll, 1)
+
+        # data
+        f, lay = card("Data")
+        self.data_table = make_table(["League", "Code", "Matches", "Latest match", "Status"], stretch=0)
+        lay.addWidget(self.data_table)
+        self.data_note = QLabel("")
+        self.data_note.setObjectName("muted")
+        self.data_note.setWordWrap(True)
+        lay.addWidget(self.data_note)
+        row = QHBoxLayout()
+        b = QPushButton("Reload data")
+        b.setObjectName("primary")
+        b.clicked.connect(self.reload)
+        b2 = QPushButton("Open data folder")
+        b2.clicked.connect(lambda: self._open(DATA_DIR))
+        b3 = QPushButton("Open crests folder")
+        b3.clicked.connect(lambda: self._open(CRESTS_DIR))
+        for x in (b, b2, b3):
+            row.addWidget(x)
+        row.addStretch(1)
+        lay.addLayout(row)
+        self.lay.addWidget(f)
+
+        # security
+        f, lay = card("Security")
+        idle_row = QHBoxLayout()
+        idle_row.addWidget(QLabel("Lock automatically after (minutes idle, 0 = never):"))
+        self.idle = QSpinBox()
+        self.idle.setRange(0, 240)
+        self.idle.setValue(int(state.settings.get("idle_minutes", 10)))
+        self.idle.valueChanged.connect(lambda v: state.set_setting("idle_minutes", int(v)))
+        idle_row.addWidget(self.idle)
+        idle_row.addStretch(1)
+        lay.addLayout(idle_row)
+        self.old = QLineEdit()
+        self.old.setEchoMode(QLineEdit.Password)
+        self.old.setPlaceholderText("Current passkey")
+        self.new = QLineEdit()
+        self.new.setEchoMode(QLineEdit.Password)
+        self.new.setPlaceholderText(f"New passkey (at least {MIN_LENGTH} characters)")
+        self.new2 = QLineEdit()
+        self.new2.setEchoMode(QLineEdit.Password)
+        self.new2.setPlaceholderText("Repeat new passkey")
+        for w in (self.old, self.new, self.new2):
+            lay.addWidget(w)
+        cb = QPushButton("Change passkey")
+        cb.clicked.connect(self.change_passkey)
+        lay.addWidget(cb)
+        self.sec_note = QLabel("")
+        self.sec_note.setObjectName("muted")
+        self.sec_note.setWordWrap(True)
+        lay.addWidget(self.sec_note)
+        self.lay.addWidget(f)
+
+        # live scores
+        f, lay = card("Live Scores (optional)")
+        intro = QLabel(
+            "Get a free API key from  dashboard.api-football.com/register  (no card needed), "
+            "paste it below, and matches in your leagues update automatically while they're "
+            "being played - no CSV download, no Reload data button. The key stays on this PC "
+            "and is never sent anywhere by this app except to api-sports.io to fetch scores.")
+        intro.setObjectName("muted")
+        intro.setWordWrap(True)
+        lay.addWidget(intro)
+        open_site = QPushButton("Open sign-up page")
+        open_site.clicked.connect(lambda: QDesktopServices.openUrl(
+            QUrl("https://dashboard.api-football.com/register")))
+        lay.addWidget(open_site)
+
+        self.live_enabled = QCheckBox("Enable live scores")
+        self.live_enabled.setChecked(bool(state.settings.get("live_enabled", False)))
+        self.live_enabled.toggled.connect(lambda v: state.set_setting("live_enabled", bool(v)))
+        lay.addWidget(self.live_enabled)
+
+        self.live_key = QLineEdit(state.settings.get("live_api_key", ""))
+        self.live_key.setEchoMode(QLineEdit.Password)
+        self.live_key.setPlaceholderText("Paste your API-Football key here")
+        self.live_key.editingFinished.connect(
+            lambda: state.set_setting("live_api_key", self.live_key.text().strip()))
+        lay.addWidget(self.live_key)
+
+        poll_row = QHBoxLayout()
+        poll_row.addWidget(QLabel("Check for score changes every"))
+        self.live_poll = QSpinBox()
+        self.live_poll.setRange(1, 30)
+        self.live_poll.setSuffix(" min")
+        self.live_poll.setValue(int(state.settings.get("live_poll_minutes", 3)))
+        self.live_poll.valueChanged.connect(lambda v: state.set_setting("live_poll_minutes", int(v)))
+        poll_row.addWidget(self.live_poll)
+        poll_row.addStretch(1)
+        lay.addLayout(poll_row)
+        quota_note = QLabel("The free plan allows about 100 requests a day. Checking every "
+                            "3 minutes uses roughly 20 requests an hour while a match is live "
+                            "- fine for a normal matchday. A shorter interval uses it up faster.")
+        quota_note.setObjectName("muted")
+        quota_note.setWordWrap(True)
+        lay.addWidget(quota_note)
+
+        test_row = QHBoxLayout()
+        test_btn = QPushButton("Test connection")
+        test_btn.setObjectName("primary")
+        test_btn.clicked.connect(self.test_live)
+        test_row.addWidget(test_btn)
+        test_row.addStretch(1)
+        lay.addLayout(test_row)
+        self.live_note = QLabel("")
+        self.live_note.setObjectName("muted")
+        self.live_note.setWordWrap(True)
+        lay.addWidget(self.live_note)
+        self.lay.addWidget(f)
+
+        # defaults
+        f, lay = card("Defaults")
+        r = QHBoxLayout()
+        r.addWidget(QLabel("Default stake when saving to History (0 = just track the prediction):"))
+        self.stake = QDoubleSpinBox()
+        self.stake.setRange(0, 1_000_000)
+        self.stake.setDecimals(2)
+        self.stake.setValue(float(state.settings.get("default_stake", 0.0)))
+        self.stake.valueChanged.connect(lambda v: state.set_setting("default_stake", float(v)))
+        r.addWidget(self.stake)
+        r.addStretch(1)
+        lay.addLayout(r)
+        self.lay.addWidget(f)
+
+        about = QLabel(f"{APP_NAME}  v{VERSION}  |  A football analysis and record-keeping tool. "
+                       "Predictions are statistical estimates, not guarantees.")
+        about.setObjectName("muted")
+        about.setWordWrap(True)
+        self.lay.addWidget(about)
+        self.lay.addStretch(1)
+        self.refresh()
+
+    # ------------------------------------------------------------------
+    def _open(self, path):
+        os.makedirs(path, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+
+    def refresh(self):
+        t = self.data_table
+        t.setRowCount(0)
+        missing = []
+        for i, (div, name) in enumerate(LEAGUES.items()):
+            ms = self.state.by_div.get(div, [])
+            t.insertRow(i)
+            t.setItem(i, 0, cell(name, bold=True))
+            t.setItem(i, 1, cell(div, "c"))
+            t.setItem(i, 2, cell(len(ms), "c"))
+            last = max((m.date for m in ms), default=None)
+            t.setItem(i, 3, cell(last.strftime("%d %b %Y") if last else "-", "c"))
+            ok = bool(ms)
+            t.setItem(i, 4, cell("Loaded" if ok else "No CSV found", "c", bold=True,
+                                 color=theme.GREEN if ok else theme.MUTED))
+            if not ok:
+                missing.append(div)
+        t.setFixedHeight(t.rowCount() * 30 + 40)
+        msg = f"{len(self.state.files)} CSV file(s) read from the data folder."
+        if missing:
+            msg += ("  Missing leagues: " + ", ".join(missing) + ". Save each league's football-data.co.uk "
+                    "CSV into the data folder (any file name) and press Reload data.")
+        if self.state.problems:
+            msg += "  Skipped: " + "; ".join(self.state.problems)
+        self.data_note.setText(msg)
+
+    def reload(self):
+        self.state.reload()
+        clear_crest_cache()
+        self.refresh()
+        self.on_reload()
+
+    def change_passkey(self):
+        a, b, c = self.old.text(), self.new.text(), self.new2.text()
+        if len(b) < MIN_LENGTH:
+            self.sec_note.setText(f"New passkey must be at least {MIN_LENGTH} characters.")
+            return
+        if b != c:
+            self.sec_note.setText("The two new passkeys do not match.")
+            return
+        ok, msg = self.state.lock.change_passkey(a, b)
+        self.sec_note.setText("Passkey changed." if ok else msg)
+        if ok:
+            for w in (self.old, self.new, self.new2):
+                w.clear()
+
+    def test_live(self):
+        self.state.set_setting("live_api_key", self.live_key.text().strip())
+        self.live_note.setText("Checking...")
+        from PySide6.QtWidgets import QApplication
+        QApplication.processEvents()
+        ok, msg = self.live.test_connection()
+        self.live_note.setText(msg)

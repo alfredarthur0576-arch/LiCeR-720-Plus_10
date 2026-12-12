@@ -1,0 +1,5 @@
+# Extra packages for the checks and one-off tools. Not needed to run the app.
+-r requirements.txt
+
+pillow>=10.0     # tools/make_web_logo.py - builds web/public/logo.png
+httpx>=0.27      # tests/test_server.py - the FastAPI test client

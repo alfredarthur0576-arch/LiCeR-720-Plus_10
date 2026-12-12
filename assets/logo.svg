@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- yellow badge -->
+  <circle cx="256" cy="256" r="246" fill="#FFD400" stroke="#000000" stroke-width="12"/>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#000000" stroke-width="3" stroke-dasharray="2 9"/>
+
+  <g transform="translate(56 40) scale(0.80)">
+    <!-- tentacles, drawn first so the head sits on top -->
+    <g fill="none" stroke="#111" stroke-width="26" stroke-linecap="round">
+      <path d="M120 300 C 60 340, 40 400, 70 460 C 90 495, 130 500, 150 470"/>
+      <path d="M170 340 C 130 400, 120 450, 150 490 C 170 512, 205 508, 215 478"/>
+      <path d="M230 360 C 215 420, 220 465, 250 495 C 270 512, 300 505, 300 475"/>
+      <path d="M320 360 C 335 420, 330 465, 300 495"/>
+      <path d="M380 340 C 410 400, 415 450, 385 490"/>
+      <path d="M420 300 C 470 340, 485 400, 455 460"/>
+    </g>
+    <g fill="none" stroke="#3a3a3a" stroke-width="10" stroke-linecap="round">
+      <path d="M120 300 C 60 340, 40 400, 70 460"/>
+      <path d="M420 300 C 470 340, 485 400, 455 460"/>
+      <path d="M170 340 C 130 400, 120 450, 150 490"/>
+      <path d="M380 340 C 410 400, 415 450, 385 490"/>
+    </g>
+
+    <!-- suckers along a couple of tentacles for texture -->
+    <g fill="#111">
+      <circle cx="95" cy="365" r="7"/>
+      <circle cx="75" cy="410" r="7"/>
+      <circle cx="437" cy="365" r="7"/>
+      <circle cx="460" cy="410" r="7"/>
+    </g>
+
+    <!-- head -->
+    <ellipse cx="256" cy="230" rx="190" ry="170" fill="#FFFFFF" stroke="#111" stroke-width="8"/>
+
+    <!-- eyes -->
+    <circle cx="178" cy="215" r="46" fill="#111"/>
+    <circle cx="334" cy="215" r="46" fill="#111"/>
+    <circle cx="190" cy="200" r="15" fill="#FFFFFF"/>
+    <circle cx="346" cy="200" r="15" fill="#FFFFFF"/>
+    <circle cx="184" cy="204" r="7" fill="#111"/>
+    <circle cx="340" cy="204" r="7" fill="#111"/>
+
+    <!-- little smile -->
+    <path d="M215 290 Q256 320 297 290" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- football tucked under a tentacle, Paul-the-Octopus style -->
+    <circle cx="256" cy="420" r="52" fill="#FFFFFF" stroke="#111" stroke-width="6"/>
+    <polygon points="256,398 277,412 269,436 243,436 235,412" fill="#111"/>
+    <g stroke="#111" stroke-width="5" stroke-linecap="round">
+      <line x1="256" y1="398" x2="256" y2="374"/>
+      <line x1="277" y1="412" x2="298" y2="401"/>
+      <line x1="269" y1="436" x2="284" y2="457"/>
+      <line x1="243" y1="436" x2="228" y2="457"/>
+      <line x1="235" y1="412" x2="214" y2="401"/>
+    </g>
+  </g>
+</svg>

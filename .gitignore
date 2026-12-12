@@ -1,0 +1,74 @@
+# --- secrets ---------------------------------------------------------------
+# Plain-text API keys and the local passkey hash. Never commit these.
+.env
+.env.local
+.env.*.local
+licer_security.json
+
+# --- local databases and caches -------------------------------------------
+# Your bet history, model backtest results and AI answers are personal.
+*.db
+ai_cache.json
+backtest_cache.json
+licer_settings.json
+licer_error.log
+# The bet slips the app has handed out, kept so they can be graded once the
+# results arrive. Personal, machine-specific, and rebuilt as soon as the Daily
+# Tips panel is opened again.
+data/slip_history.json
+# Live session tokens, saved so an engine restart does not force the passkey
+# again. These are credentials - whoever holds one is past the lock - so this
+# must never be committed or shared.
+data/sessions.json
+
+# --- third-party artwork ---------------------------------------------------
+# Club crests belong to the clubs; competition logos belong to the leagues and
+# UEFA. Neither is ours to redistribute, so keep them out of version control and
+# out of any copy of this folder you share. They are reproducible locally with
+#     python tools/fetch_crests.py
+#     python tools/fetch_leagues.py
+crests/*.png
+crests/web/
+crests/coverage_report.txt
+crests/crest_sheet.png
+leagues/
+
+# --- music -----------------------------------------------------------------
+# Commercial recordings belong to their labels and artists, so they are kept out
+# of version control for the same reason the artwork above is. The player reads
+# whatever is in the folder rather than a list in the code, so the playlist is
+# a local matter and nothing needs to change when tracks are added:
+#     drop audio files into web/public/music
+#     python tools/music_manifest.py
+# tracks.json is written by that script from the filenames, so it is derived
+# from the same files and is excluded with them.
+web/public/music/*
+!web/public/music/README.md
+
+# Written by tools/fetch_fixtures.py, refreshed near matchday. Generated, and
+# stale within days, so it does not belong in version control.
+data/_upcoming_fixtures.csv
+
+# --- node ------------------------------------------------------------------
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# --- python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# --- editors / os ----------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

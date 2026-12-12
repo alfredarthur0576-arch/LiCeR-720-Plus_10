@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Red / gold / green.
+
+  Every token is an `r g b` triplet rather than a hex value. That is what lets
+  tailwind.config.ts build rgb(var(--token) / <alpha-value>), so utilities like
+  bg-panel-2/60 resolve to a real rgba() and stay correct when the theme flips.
+  Raw hex would break the moment an opacity modifier was used.
+
+  Same split as the desktop app: --gold is a FILL, --gold-ink is the readable
+  version for text. Flag gold (#FCD116) is unreadable as text on cream, so the
+  light theme's ink is a deep gold-brown. Red is reserved for losses - it is
+  never a second accent.
+*/
+:root {
+  --bg: 250 247 240;
+  --panel: 255 255 255;
+  --panel-2: 243 239 228;
+  --border: 226 220 204;
+  --border-strong: 207 198 176;
+  --text: 26 26 26;
+  --muted: 107 103 92;
+  --faint: 148 142 128;
+
+  --gold: 240 188 60;
+  --gold-ink: 138 98 0;
+  --gold-soft: 252 243 220;
+
+  --green: 26 127 75;
+  --green-ink: 21 99 64;
+  --green-soft: 227 242 233;
+
+  --red: 193 18 31;
+  --red-ink: 165 14 26;
+  --red-soft: 251 228 229;
+
+  --sidebar: 11 93 59;
+  --sidebar-text: 207 228 216;
+  --sidebar-hover: 10 79 51;
+  --sidebar-active: 240 188 60;
+  --on-gold: 20 20 20;
+
+  --feature-home: 11 93 59;
+  --feature-home-text: 242 250 245;
+  --feature-away: 237 230 211;
+  --feature-away-text: 26 26 26;
+}
+
+.dark {
+  --bg: 11 10 8;
+  --panel: 20 18 14;
+  --panel-2: 29 26 20;
+  --border: 42 37 28;
+  --border-strong: 59 52 40;
+  --text: 245 242 234;
+  --muted: 168 161 149;
+  --faint: 110 104 92;
+
+  --gold: 245 194 66;
+  --gold-ink: 245 194 66;
+  --gold-soft: 58 47 20;
+
+  --green: 61 214 140;
+  --green-ink: 61 214 140;
+  --green-soft: 18 41 29;
+
+  --red: 240 86 91;
+  --red-ink: 240 86 91;
+  --red-soft: 46 20 22;
+
+  --sidebar: 10 31 23;
+  --sidebar-text: 185 207 196;
+  --sidebar-hover: 18 51 40;
+  --sidebar-active: 245 194 66;
+  --on-gold: 18 16 12;
+
+  --feature-home: 10 61 42;
+  --feature-home-text: 234 246 240;
+  --feature-away: 237 231 214;
+  --feature-away-text: 26 26 26;
+}
+
+* {
+  border-color: rgb(var(--border));
+}
+
+html,
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-strong));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--gold));
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  /* The one place the flag's three colours sit together. */
+  .tricolour {
+    background: linear-gradient(
+      to bottom,
+      #ce1126 0%,
+      #ce1126 33.33%,
+      #fcd116 33.33%,
+      #fcd116 66.66%,
+      #006b3f 66.66%,
+      #006b3f 100%
+    );
+  }
+
+  /* Small uppercase label above a card or a group - the micro-label look the
+     table headers use, instead of a heavy filled bar. */
+  .eyebrow {
+    @apply text-micro font-bold uppercase tracking-wider;
+    color: rgb(var(--faint));
+  }
+
+  .card {
+    @apply rounded-xl2 border shadow-card;
+    background-color: rgb(var(--panel));
+    border-color: rgb(var(--border));
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5
+           text-sm font-semibold transition-colors
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold
+           disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: rgb(var(--panel-2));
+    border-color: rgb(var(--border));
+    color: rgb(var(--text));
+  }
+  .btn:hover:not(:disabled) {
+    background-color: rgb(var(--border) / 0.35);
+    border-color: rgb(var(--border-strong));
+  }
+
+  .btn-primary {
+    border-color: transparent;
+    background-color: rgb(var(--gold));
+    color: rgb(var(--on-gold));
+    font-weight: 800;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: rgb(var(--gold-ink));
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: rgb(var(--muted));
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: transparent;
+    color: rgb(var(--text));
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors;
+    color: rgb(var(--sidebar-text));
+  }
+  .nav-link:hover {
+    background-color: rgb(var(--sidebar-hover));
+    color: rgb(var(--text));
+  }
+
+  .nav-link-active {
+    background-color: rgb(var(--sidebar-active));
+    color: rgb(var(--on-gold));
+    font-weight: 800;
+  }
+  .nav-link-active:hover {
+    background-color: rgb(var(--sidebar-active));
+    color: rgb(var(--on-gold));
+  }
+
+  /* Table headers are labels, not bars. */
+  .th {
+    @apply px-2.5 py-2.5 text-left text-micro font-bold uppercase tracking-wider;
+    color: rgb(var(--faint));
+  }
+
+  .td {
+    @apply px-2.5 py-2 text-sm;
+  }
+
+  .input {
+    @apply w-full rounded-xl border px-3 py-2 text-sm focus:border-gold focus:outline-none;
+    background-color: rgb(var(--panel-2));
+    border-color: rgb(var(--border));
+    color: rgb(var(--text));
+  }
+  .input::placeholder {
+    color: rgb(var(--faint));
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-micro font-bold;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

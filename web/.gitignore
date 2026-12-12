@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local env - never commit. Real keys live in the .env one level up, which
+# Next cannot read, so nothing secret is ever bundled into the browser.
+.env
+.env.local
+.env.*.local
+
+# logs
+npm-debug.log*
+yarn-error.log*

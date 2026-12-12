@@ -1,0 +1,6 @@
+PySide6>=6.5
+
+# Optional, Windows only: lets the lock screen offer fingerprint/face unlock
+# (Windows Hello) alongside the passkey, when your PC already has it set up.
+# Not needed otherwise - the app works fully without it.
+#   pip install winsdk
