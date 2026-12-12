@@ -200,3 +200,38 @@ class AppState:
             if len(out) >= n:
                 break
         return out
+
+    def ai_context(self, div, home, away, match_date, pred):
+        """Everything AIService.analyse() hands to the model for one match.
+
+        Assembled from the helpers above, so the AI commentary describes the
+        same match (prediction, profiles, recent form, head-to-head and the
+        current table) that the rest of the app is showing.
+        """
+        table = self.table(div)
+        by_team = {r["team"]: r for r in table}
+        position = {r["team"]: i + 1 for i, r in enumerate(table)}
+
+        def side(team):
+            return {
+                "team": team,
+                "leaguePosition": position.get(team),
+                "tableRow": by_team.get(team),
+                "profileLast10": self.team_profile(div, team),
+                "recentResults": self.recent_for_team(div, team, 8),
+            }
+
+        return {
+            "match": {
+                "div": div,
+                "league": self.league_name(div),
+                "date": match_date,
+                "home": home,
+                "away": away,
+            },
+            "prediction": pred,
+            "home": side(home),
+            "away": side(away),
+            "headToHead": self.h2h(div, home, away, 8),
+            "table": table,
+        }

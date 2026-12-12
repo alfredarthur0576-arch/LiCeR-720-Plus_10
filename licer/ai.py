@@ -166,6 +166,11 @@ def _post_once(model, messages, api_key, web=False, temperature=0.3, timeout=AI_
         raise AIError(f"Could not reach OpenRouter: {exc.reason}") from None
     except (TimeoutError, ValueError) as exc:
         raise AIError(f"OpenRouter request failed: {exc}") from None
+    except Exception as exc:
+        # Transport errors that are neither HTTPError nor URLError (reset
+        # connections, SSL failures, ...) must still surface as a readable
+        # AIError, never as a bare 500 - see the module docstring.
+        raise AIError(f"OpenRouter request failed: {exc}") from None
     if data.get("error"):
         err = data["error"]
         code = err.get("code") if isinstance(err, dict) else None
