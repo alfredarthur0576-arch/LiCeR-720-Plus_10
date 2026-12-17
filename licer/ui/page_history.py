@@ -82,9 +82,10 @@ class HistoryPage(QWidget):
         s = self.state.history.stats()
         while self.stats_row.count():
             item = self.stats_row.takeAt(0)
-            if item.widget():
-                item.widget().setParent(None)
-                item.widget().deleteLater()
+            w = item.widget()
+            if w is not None:
+                w.setParent(None)
+                w.deleteLater()
         for value, cap in ((s["total"], "Saved"), (s["won"], "Won"), (s["lost"], "Lost"),
                            (s["pending"], "Pending"), (f"{s['hit_rate']:.1f}%", "Hit rate"),
                            (f"{s['staked']:.2f}", "Staked"), (f"{s['profit']:+.2f}", "Profit"),

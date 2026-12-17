@@ -9,7 +9,10 @@ def _install_error_log():
     If something ever goes wrong, send that file's last few lines over."""
     import traceback
     from datetime import datetime
-    log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "licer_error.log")
+    try:
+        from licer.config import ERROR_LOG_PATH as log_path
+    except Exception:
+        log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "licer_error.log")
 
     def handler(exc_type, exc, tb):
         try:
@@ -20,7 +23,10 @@ def _install_error_log():
             pass
         try:
             from PySide6.QtWidgets import QApplication, QMessageBox
-            if QApplication.instance():
+            # A modal dialog waited on headless (offscreen/selftest) would
+            # hang forever with nobody to click it - the log line above and
+            # the stderr traceback below are the report there.
+            if QApplication.instance() and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
                 QMessageBox.warning(None, "LiCeR-720+",
                                     f"Something went wrong:\n{exc}\n\n"
                                     f"Details were saved to licer_error.log")

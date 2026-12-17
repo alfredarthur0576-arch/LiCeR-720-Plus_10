@@ -68,6 +68,17 @@ venv/
 env/
 *.egg-info/
 
+# --- packaging (frozen exe build) -------------------------------------------
+# PyInstaller output, the Inno staging tree and the build venv are all
+# machine-local build products. The .iss/.spec/scripts in packaging/ are
+# source and stay tracked; the setup .exe itself is distributed from
+# Downloads, never committed.
+.build-venv/
+dist/
+build/
+packaging/dist/
+*.spec.bak
+
 # --- editors / os ----------------------------------------------------------
 .vscode/
 .idea/
