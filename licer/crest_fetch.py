@@ -13,6 +13,7 @@ teams are listed (their exact target filename) rather than guessed.
 """
 import os
 import time
+import urllib.parse
 import urllib.request
 
 from . import dataio
@@ -30,10 +31,54 @@ SEASONS = (2024, 2023)  # free plan serves these; badges are season-stable
 
 
 def _api_get(path, api_key, timeout=30):
+    """GET with 429 backoff. The free plan allows 10 requests/minute; a
+    throttled response returns HTTP 200 with an empty results list and a
+    rateLimit error - treating that as 'no such team' silently loses crests,
+    so it must be retried, not trusted."""
     import json
-    req = urllib.request.Request(API + path, headers={"x-apisports-key": api_key})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+    import urllib.error
+    for attempt in range(6):
+        req = urllib.request.Request(API + path, headers={"x-apisports-key": api_key})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 5:
+                time.sleep(65)
+                continue
+            raise
+        errs = data.get("errors") or {}
+        if isinstance(errs, dict) and "rateLimit" in errs and attempt < 5:
+            time.sleep(65)
+            continue
+        return data
+    return data
+
+
+def _search_team(query, api_key, timeout=30):
+    """Best logo id for a club name via the API-Football search endpoint.
+
+    The league lists only cover that season's division, so clubs that were
+    promoted/relegated (or play below the top flight entirely) are found
+    here. Exact folded-name matches win; variants (Res/U21/W) are rejected."""
+    try:
+        data = _api_get("/teams?search=" + urllib.parse.quote(query), api_key,
+                        timeout=timeout)
+    except Exception:
+        return None
+    folded = dataio._fold(query)
+    best = None
+    for entry in data.get("response") or []:
+        t = entry.get("team") or {}
+        if not t.get("id") or not t.get("name"):
+            continue
+        nm = dataio._fold(t["name"])
+        if nm == folded:
+            return t["id"]
+        if best is None and (folded in nm or nm in folded):
+            if not any(x in nm for x in ("res", "u21", "u23", "u18", " women", " w ")):
+                best = t["id"]
+    return best
 
 
 def _download(url, dest, timeout=30):
@@ -48,7 +93,9 @@ def _download(url, dest, timeout=30):
     os.replace(tmp, dest)
 
 
-def fetch_all_crests(state, api_key, progress=lambda m: None, delay=0.6):
+def fetch_all_crests(state, api_key, progress=lambda m: None, delay=7.0):
+    # delay 7s/call keeps us under the free plan's 10 req/min throttle
+    # (searches + league lists). Logo downloads are keyless CDN hits.
     """Download every crest we can match. Returns (got, already, missing).
 
     missing: [(div, team, slug.png)] for the manual-fix list."""
@@ -94,6 +141,9 @@ def fetch_all_crests(state, api_key, progress=lambda m: None, delay=0.6):
             if tid is None:
                 # containment match ("Manchester United" contains our "Man United" -> try aliases)
                 tid = _match_logo(team, logos)
+            if tid is None:
+                # second pass: name search (promoted/relegated/lower-division clubs)
+                tid = _search_team(_ALIAS_EXACT.get(team.lower(), team), api_key)
             if tid is None:
                 missing.append((div, team, slug + ".png"))
                 continue
@@ -154,6 +204,13 @@ def _match_logo(team, logos):
     exact = _ALIAS_EXACT.get(team.lower()) or _ALIAS_EXACT.get(folded)
     if exact and exact in logos:
         return logos[exact]
+    # word-level containment both ways ("Leeds" in "leeds united")
+    words = set(folded.split())
+    if words:
+        for name, tid in logos.items():
+            nw = set(name.split())
+            if words <= nw or nw <= words:
+                return tid
     alias = _ALIAS_FRAG.get(team.lower())
     if alias:
         if alias in logos:
