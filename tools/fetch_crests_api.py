@@ -15,12 +15,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from licer.appstate import AppState          # noqa: E402
 from licer.crest_fetch import fetch_all_crests  # noqa: E402
-from licer.live import stored_key             # noqa: E402
+from licer.live import key_chain               # noqa: E402
 
 
 def main():
     state = AppState()
-    key = stored_key(state.settings)
+    key = key_chain(state.settings)
     if not key:
         print("No API-Football key found. Set LICER_API_FOOTBALL_KEY in .env "
               "or in Settings -> Live Scores.")

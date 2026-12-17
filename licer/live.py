@@ -31,14 +31,24 @@ class LiveError(Exception):
     """Anything that stops a live-scores request from succeeding."""
 
 
+def key_chain(settings):
+    """All API-Football keys configured, in order (environment, then
+    Settings), each comma/whitespace-separated source split into a chain.
+    server/app.py imports stored_key from here."""
+    import re as _re
+    chain = []
+    for src in (os.environ.get(KEY_ENV), settings.get("live_api_key")):
+        for k in _re.split(r"[,\s]+", src or ""):
+            k = k.strip()
+            if k and k not in chain:
+                chain.append(k)
+    return chain
+
+
 def stored_key(settings):
-    """The live-scores key. The environment variable wins, so it can be kept
-    out of the settings file entirely - same rule as the other two feeds.
-    server/app.py imports this as licer.live.stored_key."""
-    env = (os.environ.get(KEY_ENV) or "").strip()
-    if env:
-        return env
-    return (settings.get("live_api_key") or "").strip()
+    """First key in the chain (environment wins, as before)."""
+    chain = key_chain(settings)
+    return chain[0] if chain else ""
 
 
 def _get(path, api_key, params=None, timeout=12):

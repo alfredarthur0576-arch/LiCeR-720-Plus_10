@@ -9,8 +9,8 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QListView,
 
 from . import theme
 from .widgets import (ClickableFrame, card, cell, crest_icon, crest_label,
-                      crest_pixmap, form_color, logo_label, make_table,
-                      match_pair_icon)
+                      crest_pixmap, form_color, league_logo_label, logo_label,
+                      make_table, match_pair_icon)
 
 # Small in-house badges for a few well-known competitions - not the clubs'
 # or leagues' own trademarked logos, just this app's own yellow/black/white
@@ -151,7 +151,7 @@ class DashboardPage(QWidget):
         for code, name, letters in COMPETITIONS:
             col = QVBoxLayout()
             col.setSpacing(2)
-            col.addWidget(_badge_label(code, letters), 0, Qt.AlignHCenter)
+            col.addWidget(league_logo_label(code, letters, 44), 0, Qt.AlignHCenter)
             lab = QLabel(name)
             lab.setObjectName("compBadgeName")
             lab.setAlignment(Qt.AlignCenter)

@@ -31,27 +31,31 @@ SEASONS = (2024, 2023)  # free plan serves these; badges are season-stable
 
 
 def _api_get(path, api_key, timeout=30):
-    """GET with 429 backoff. The free plan allows 10 requests/minute; a
-    throttled response returns HTTP 200 with an empty results list and a
-    rateLimit error - treating that as 'no such team' silently loses crests,
-    so it must be retried, not trusted."""
+    """GET with key rotation + 429 backoff. api_key may be one key or a
+    chain. The free plan allows 10 requests/minute per key; a throttled
+    response returns HTTP 200 with an empty results list and a rateLimit
+    error - treating that as 'no such team' silently loses crests, so it
+    must rotate/retried, not trusted. Only sleeps when every key throttled."""
     import json
     import urllib.error
-    for attempt in range(6):
-        req = urllib.request.Request(API + path, headers={"x-apisports-key": api_key})
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                data = json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < 5:
-                time.sleep(65)
-                continue
-            raise
-        errs = data.get("errors") or {}
-        if isinstance(errs, dict) and "rateLimit" in errs and attempt < 5:
-            time.sleep(65)
-            continue
-        return data
+    keys = [api_key] if isinstance(api_key, str) else [k for k in (api_key or []) if k]
+    data = {}
+    for round_ in range(3):
+        for k in keys:
+            req = urllib.request.Request(API + path, headers={"x-apisports-key": k})
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    data = json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                if exc.code == 429:
+                    continue  # next key in chain
+                raise
+            errs = data.get("errors") or {}
+            if isinstance(errs, dict) and "rateLimit" in errs:
+                continue  # next key in chain
+            return data
+        if round_ < 2:
+            time.sleep(65)  # all keys throttled: wait out the minute window
     return data
 
 
@@ -99,6 +103,8 @@ def fetch_all_crests(state, api_key, progress=lambda m: None, delay=7.0):
     """Download every crest we can match. Returns (got, already, missing).
 
     missing: [(div, team, slug.png)] for the manual-fix list."""
+    if isinstance(api_key, str):
+        api_key = [api_key] if api_key else []
     if not api_key:
         raise ValueError("No API-Football key set (Settings -> API keys). "
                          "Crests could be fetched with it in ~11 requests.")

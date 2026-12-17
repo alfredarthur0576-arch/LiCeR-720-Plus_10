@@ -62,13 +62,30 @@ class AIError(Exception):
 # ---------------------------------------------------------------------------
 # Key handling
 # ---------------------------------------------------------------------------
+def _split_keys(value):
+    import re as _re
+    return [c.strip() for c in _re.split(r"[,\s]+", value or "") if c.strip()]
+
+
+def key_chain(settings):
+    """All OpenRouter keys configured, in order: environment first, then the
+    Settings field. Either may hold several keys separated by commas (or
+    whitespace) - a fallback chain: when one key hits its daily free-model
+    cap (429) or is rejected, the next key is tried before giving up. This
+    is the same rotation legitimate multi-key setups (own keys, team keys)
+    use; check your provider's terms for how many accounts you may hold."""
+    chain = []
+    for src in (os.environ.get(KEY_ENV), settings.get("ai_api_key")):
+        for k in _split_keys(src):
+            if k not in chain:
+                chain.append(k)
+    return chain
+
+
 def stored_key(settings):
-    """The key saved in Settings, if any. The environment variable wins, so a
-    key never has to be written to disk at all."""
-    env = (os.environ.get(KEY_ENV) or "").strip()
-    if env:
-        return env
-    return (settings.get("ai_api_key") or "").strip()
+    """The first key in the chain (environment wins, as before)."""
+    chain = key_chain(settings)
+    return chain[0] if chain else ""
 
 
 def key_source(settings):
@@ -194,31 +211,48 @@ def _post_once(model, messages, api_key, web=False, temperature=0.0, timeout=AI_
     text = (msg.get("content") or "").strip()
     if not text:
         # A reasoning model that ran out of budget mid-thought returns empty
-        # content. Say so plainly instead of showing a blank panel.
-        raise AIError("The model returned an empty answer. Try again, or switch "
-                      "model in Settings.")
+        # content (finish_reason=length). status=None marks it "model down"
+        # so chat_json falls back to the other model instead of surfacing a
+        # dead end - and the message still explains itself if both fail.
+        raise AIError("The model returned an empty answer (it spent its token "
+                      "budget reasoning). Try again, or switch model in Settings.")
     return text, data.get("model") or model
 
 
 def chat_json(model, messages, api_key, fallback=None, web=False, timeout=AI_TIMEOUT):
-    """Ask a model for JSON, falling back to another model only when the first
-    one is unavailable. Returns (parsed_or_None, raw_text, model_used)."""
-    attempts = [model] + ([fallback] if fallback and fallback != model else [])
+    """Ask a model for JSON. api_key may be one key or a chain (list).
+
+    Order: primary model across every key, then the fallback model across
+    every key. Rotating to the next key happens on quota (429), rejection
+    (401/403) or an empty/down answer; a malformed request (other 4xx)
+    fails fast since no key/model will accept it differently."""
+    keys = [api_key] if isinstance(api_key, str) else list(api_key or [])
+    keys = [k for k in keys if k] or [""]
+    models = [model] + ([fallback] if fallback and fallback != model else [])
     last = None
-    for i, m in enumerate(attempts):
-        try:
-            text, used = _post_once(m, messages, api_key, web=web, timeout=timeout)
-            parsed = extract_json(text)
-            if parsed is not None:
-                return parsed, text, used
-            # The model answered but not in JSON. Take it as prose rather than
-            # failing - a readable paragraph beats an error box.
-            return None, text, used
-        except AIError as exc:
-            last = exc
-            if i == 0 and not _should_fallback(exc):
-                break
+    for m in models:
+        for k in keys:
+            try:
+                text, used = _post_once(m, messages, k, web=web, timeout=timeout)
+                parsed = extract_json(text)
+                if parsed is not None:
+                    return parsed, text, used
+                # The model answered but not in JSON. Take it as prose rather than
+                # failing - a readable paragraph beats an error box.
+                return None, text, used
+            except AIError as exc:
+                last = exc
+                if not _key_should_rotate(exc):
+                    raise last
     raise last or AIError("The AI request failed.")
+
+
+def _key_should_rotate(exc):
+    """Worth trying the next key (or model): quota, rejection, empty/down."""
+    status = getattr(exc, "status", None)
+    if status is None:
+        return True                      # network/timeout/empty content
+    return status in (401, 403, 429) or status in _RETRYABLE
 
 
 def _should_fallback(exc):
@@ -732,7 +766,7 @@ class AIService:
         if block:
             raise AIError(block)
 
-        api_key = stored_key(self.settings)
+        api_key = key_chain(self.settings)
         parsed, raw, used = chat_json(self.model(),
                                       build_batch_messages(context, self.web()),
                                       api_key, fallback=self.fallback(), web=self.web())
@@ -760,7 +794,7 @@ class AIService:
         if block:
             raise AIError(block)
 
-        api_key = stored_key(self.settings)
+        api_key = key_chain(self.settings)
         parsed, raw, used = chat_json(self.model(), build_messages(ctx, self.web()),
                                       api_key, fallback=self.fallback(), web=self.web())
         self._bump_used()
@@ -793,7 +827,7 @@ class AIService:
         if block:
             raise AIError(block)
 
-        api_key = stored_key(self.settings)
+        api_key = key_chain(self.settings)
         parsed, raw, used = chat_json(
             self.model(), build_predict_messages(ctx, self.web()),
             api_key, fallback=self.fallback(), web=self.web())
@@ -806,17 +840,25 @@ class AIService:
 
     def test(self):
         """Settings' Test connection button. Returns (ok, message)."""
-        key = stored_key(self.settings)
-        if not key:
+        keys = key_chain(self.settings)
+        if not keys:
             return False, ("No key found. Paste one in Settings, or set the "
                            f"{KEY_ENV} environment variable.")
-        try:
-            text, used = _post_once(self.model(),
-                                    [{"role": "user",
-                                      "content": "Reply with the single word: connected"}],
-                                    key, timeout=20)
-        except AIError as exc:
-            return False, str(exc)
+        key, last_exc, used = keys[0], None, None
+        for cand in keys:
+            try:
+                _text, used = _post_once(self.model(),
+                                         [{"role": "user",
+                                           "content": "Reply with the single word: connected"}],
+                                         cand, timeout=20)
+                key = cand
+                break
+            except AIError as exc:
+                last_exc = exc
+                if not _key_should_rotate(exc):
+                    break
+        if used is None:
+            return False, str(last_exc)
         q = quota(key)
         extra = ""
         if q.get("ok") and q.get("remaining") is not None:

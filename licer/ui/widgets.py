@@ -13,7 +13,8 @@ try:
 except Exception:  # pragma: no cover
     QSvgRenderer = None
 
-from ..config import ASSETS_DIR, CRESTS_DIR, DIV_FLAG, FLAGS_DIR
+from ..config import (ASSETS_DIR, CRESTS_DIR, DIV_FLAG, FLAGS_DIR, LEAGUE_DIR,
+                      LEAGUE_MANIFEST)
 from . import theme
 
 
@@ -179,6 +180,79 @@ def logo_pixmap(size=96):
     renderer.render(p)
     p.end()
     return pm
+
+
+_league_manifest = None
+
+
+def _manifest():
+    global _league_manifest
+    if _league_manifest is None:
+        try:
+            import json
+            with open(LEAGUE_MANIFEST, encoding="utf-8") as f:
+                _league_manifest = json.load(f)
+        except Exception:
+            _league_manifest = {}
+    return _league_manifest
+
+
+def league_logo_pixmap(div, height=44):
+    """Competition logo sized by height (aspect preserved), or None.
+
+    Dark marks (measured in tools/fetch_leagues.py) get a light plate so
+    they stay legible on the app's dark panels; light marks keep theirs."""
+    entry = _manifest().get(div) or {}
+    fname = entry.get("file")
+    if not fname:
+        return None
+    path = os.path.join(LEAGUE_DIR, fname)
+    if not os.path.exists(path):
+        return None
+    pm = QPixmap(path)
+    if pm.isNull():
+        return None
+    pm = pm.scaledToHeight(height, Qt.SmoothTransformation)
+    if entry.get("dark"):
+        plate = QPixmap(pm.width() + 12, pm.height() + 8)
+        plate.fill(Qt.transparent)
+        p = QPainter(plate)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setBrush(QColor("#F5F0E0"))
+        p.setPen(Qt.NoPen)
+        p.drawRoundedRect(0, 0, plate.width(), plate.height(), 6, 6)
+        p.drawPixmap(6, 4, pm)
+        p.end()
+        pm = plate
+    return pm
+
+
+def league_logo_label(div, letters, height=44):
+    """Real competition logo if we have one, else the in-house roundel."""
+    lab = QLabel()
+    pm = league_logo_pixmap(div, height)
+    if pm is not None:
+        lab.setPixmap(pm)
+        lab.setFixedSize(pm.width(), pm.height())
+        return lab
+    size = height
+    pm = QPixmap(size, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setBrush(QColor(theme.YELLOW))
+    p.setPen(QPen(QColor("#000000"), 2))
+    p.drawEllipse(1, 1, size - 2, size - 2)
+    f = QFont("Segoe UI")
+    f.setBold(True)
+    f.setPixelSize(max(8, int(size * 0.30)))
+    p.setFont(f)
+    p.setPen(QColor("#000000"))
+    p.drawText(QRectF(0, 0, size, size), Qt.AlignCenter, letters)
+    p.end()
+    lab.setPixmap(pm)
+    lab.setFixedSize(size, size)
+    return lab
 
 
 def logo_label(size=96):

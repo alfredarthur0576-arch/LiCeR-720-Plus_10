@@ -4,7 +4,7 @@ import sys
 from collections import OrderedDict
 
 APP_NAME = "LiCeR-720+"
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -166,8 +166,11 @@ AI_MODELS = [
     (AI_FALLBACK_MODEL, "Muse Ember 1.1 (free)"),
     ("openai/gpt-oss-20b", "GPT-OSS 20B (OpenAI)"),
 ]
-AI_TIMEOUT = 60       # seconds per OpenRouter request (licer/ai.py default arg)
-AI_MAX_TOKENS = 1000  # shared reasoning + answer budget (licer/ai.py _post_once)
+AI_TIMEOUT = 120      # seconds per OpenRouter request (licer/ai.py default arg)
+AI_MAX_TOKENS = 4000  # reasoning + answer budget. 1000 was measured to exhaust
+                      # entirely on reasoning for the prediction prompt
+                      # (finish_reason=length, empty content) on BOTH models;
+                      # 4000 stops cleanly with the full JSON returned.
 AI_DAILY_BUDGET = 20  # matches ai_daily_budget in licer_settings.json
 
 LEAGUE_DIR = os.path.join(RESOURCE_DIR, "leagues")

@@ -13,6 +13,7 @@ datas = [
     ("../data", "data"),
     ("../crests", "crests"),
     ("../assets", "assets"),
+    ("../leagues", "leagues"),
 ]
 binaries = []
 # v1.1 trim: v1.0.00 used collect_all("PySide6") which dragged in WebEngine,

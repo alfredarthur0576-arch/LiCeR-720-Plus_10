@@ -124,7 +124,7 @@ def refresh_odds(state, progress=lambda m: None, markets="h2h"):
     refuse a refresh when the cached usage is within one full refresh of
     the monthly budget in Settings (default 500), rather than finding out
     from a 429 mid-run with half the leagues priced."""
-    key = oddsfeed.stored_key(state.settings)
+    key = oddsfeed.key_chain(state.settings)
     if not key:
         return {"ok": False, "message": "No Odds API key set (Settings -> API keys, or LICER_ODDS_API_KEY in .env)."}
     budget = int(state.settings.get("odds_monthly_budget") or 500)

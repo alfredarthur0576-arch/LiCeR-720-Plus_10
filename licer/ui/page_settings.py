@@ -3,9 +3,9 @@ import os
 
 from PySide6.QtCore import QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel,
-                               QLineEdit, QPushButton, QScrollArea, QSpinBox,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QHBoxLayout,
+                               QLabel, QLineEdit, QPushButton, QScrollArea,
+                               QSpinBox, QVBoxLayout, QWidget)
 
 from ..config import APP_NAME, CRESTS_DIR, DATA_DIR, LEAGUES, VERSION
 from ..live import LiveMonitor
@@ -127,7 +127,7 @@ class SettingsPage(QWidget):
 
         self.live_key = QLineEdit(state.settings.get("live_api_key", ""))
         self.live_key.setEchoMode(QLineEdit.Password)
-        self.live_key.setPlaceholderText("Paste your API-Football key here")
+        self.live_key.setPlaceholderText("Paste API-Football key(s) here - comma-separate for fallback")
         self.live_key.editingFinished.connect(
             lambda: state.set_setting("live_api_key", self.live_key.text().strip()))
         lay.addWidget(self.live_key)
@@ -166,19 +166,51 @@ class SettingsPage(QWidget):
         f, lay = card("API keys")
         key_note = QLabel("Leave a field blank to use the matching variable from "
                          ".env (ProgramData\\LiCeR-720+\\.env) or the environment. "
+                         "Multiple keys per field: separate them with commas - when one "
+                         "key hits its daily/monthly limit the app rotates to the next. "
                          "Keys typed here are saved in licer_settings.json on this PC only.")
         key_note.setObjectName("muted")
         key_note.setWordWrap(True)
         lay.addWidget(key_note)
         self.ai_key_field = QLineEdit(state.settings.get("ai_api_key", ""))
         self.ai_key_field.setEchoMode(QLineEdit.Password)
-        self.ai_key_field.setPlaceholderText("OpenRouter key (AI predictions)")
+        self.ai_key_field.setPlaceholderText("OpenRouter key(s) - comma-separate for a fallback chain")
         self.ai_key_field.editingFinished.connect(
             lambda: state.set_setting("ai_api_key", self.ai_key_field.text().strip()))
         lay.addWidget(self.ai_key_field)
+        # Model pickers (primary + fallback), editable so any OpenRouter
+        # slug can be typed in. Stored as ai_model / ai_fallback_model.
+        from ..config import AI_FALLBACK_MODEL, AI_MODEL, AI_MODELS
+
+        def _model_combo(which, fallback_default):
+            row = QHBoxLayout()
+            row.addWidget(QLabel("Primary AI model:" if which == "ai_model" else "Fallback AI model:"))
+            combo = QComboBox()
+            combo.setEditable(True)
+            for slug, label in AI_MODELS:
+                combo.addItem(label, slug)
+            cur = (state.settings.get(which) or fallback_default or "").strip()
+            match = next((i for i in range(combo.count())
+                          if combo.itemData(i) == cur), -1)
+            if match >= 0:
+                combo.setCurrentIndex(match)
+            else:
+                combo.setCurrentText(cur)
+            def save(*_a, c=combo, k=which):
+                slug = (c.currentData() or c.currentText() or "").strip()
+                if slug:
+                    state.set_setting(k, slug)
+            combo.currentIndexChanged.connect(save)
+            combo.lineEdit().editingFinished.connect(save)
+            row.addWidget(combo, 1)
+            lay.addLayout(row)
+            return combo
+
+        self.ai_model_combo = _model_combo("ai_model", AI_MODEL)
+        self.ai_fallback_combo = _model_combo("ai_fallback_model", AI_FALLBACK_MODEL)
         self.odds_key_field = QLineEdit(state.settings.get("odds_api_key", ""))
         self.odds_key_field.setEchoMode(QLineEdit.Password)
-        self.odds_key_field.setPlaceholderText("The Odds API key (free: the-odds-api.com)")
+        self.odds_key_field.setPlaceholderText("Odds API key(s) - comma-separate for fallback (free: the-odds-api.com)")
         self.odds_key_field.editingFinished.connect(
             lambda: state.set_setting("odds_api_key", self.odds_key_field.text().strip()))
         lay.addWidget(self.odds_key_field)
@@ -298,9 +330,9 @@ class SettingsPage(QWidget):
             return
         def job(emit):
             from ..crest_fetch import fetch_all_crests
-            from ..live import stored_key as football_key
+            from ..live import key_chain as football_keys
             got, already, missing = fetch_all_crests(
-                self.state, football_key(self.state.settings), progress=emit)
+                self.state, football_keys(self.state.settings), progress=emit)
             return got, already, missing
         self.crests_btn.setEnabled(False)
         self.refresh_status.setText("Fetching crests (uses your API-Football key)...")

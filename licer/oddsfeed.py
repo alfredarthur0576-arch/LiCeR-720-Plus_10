@@ -68,13 +68,29 @@ class OddsError(Exception):
     """Anything that stops prices being fetched."""
 
 
+def key_chain(settings):
+    """All Odds API keys configured, in order (environment, then Settings),
+    splitting comma/whitespace-separated values into a fallback chain."""
+    import re as _re
+    chain = []
+    for src in (os.environ.get(KEY_ENV), settings.get("odds_api_key")):
+        for k in _re.split(r"[,\s]+", src or ""):
+            k = k.strip()
+            if k and k not in chain:
+                chain.append(k)
+    return chain
+
+
 def stored_key(settings):
-    """The Odds API key. The environment wins, so it can be kept out of the
-    settings file entirely - same rule as the other two feeds."""
-    env = (os.environ.get(KEY_ENV) or "").strip()
-    if env:
-        return env
-    return (settings.get("odds_api_key") or "").strip()
+    """First key in the chain (environment wins, as before)."""
+    chain = key_chain(settings)
+    return chain[0] if chain else ""
+
+
+def _as_chain(api_key):
+    if isinstance(api_key, str):
+        return [api_key] if api_key else []
+    return [k for k in (api_key or []) if k]
 
 
 def _get(path, api_key, params=None, timeout=15):
@@ -97,9 +113,26 @@ def _get(path, api_key, params=None, timeout=15):
         raise OddsError(f"Could not reach The Odds API: {exc}")
 
 
+def _get_chain(path, keys, params=None, timeout=15):
+    """Try each key in order; rotate on rejection (401) or exhausted
+    credits (429). `keys` may be a single key or a chain list."""
+    chain = _as_chain(keys) or [""]
+    last = None
+    for idx, k in enumerate(chain):
+        try:
+            return _get(path, k, params=params, timeout=timeout)
+        except OddsError as exc:
+            last = exc
+            msg = str(exc)
+            if idx < len(chain) - 1 and ("rejected" in msg or "Out of credits" in msg):
+                continue
+            raise
+    raise last
+
+
 def available_sports(api_key):
     """Every sport key the provider currently offers. Free - costs no credit."""
-    data, _ = _get("/sports", api_key)
+    data, _ = _get_chain("/sports", api_key)
     return {s["key"] for s in data} if isinstance(data, list) else set()
 
 
@@ -184,7 +217,7 @@ def fetch_markets(api_key, divs=None, region="uk", markets="h2h,totals"):
 
     prices = {}
     for div in usable:
-        data, headers = _get(f"/sports/{SPORT_KEYS[div]}/odds", api_key,
+        data, headers = _get_chain(f"/sports/{SPORT_KEYS[div]}/odds", api_key,
                              {"regions": region, "markets": markets,
                               "oddsFormat": "decimal", "dateFormat": "iso"})
         if not isinstance(data, list):
