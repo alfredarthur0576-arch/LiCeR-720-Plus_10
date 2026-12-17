@@ -168,7 +168,12 @@ class SettingsPage(QWidget):
                          ".env (ProgramData\\LiCeR-720+\\.env) or the environment. "
                          "Multiple keys per field: separate them with commas - when one "
                          "key hits its daily/monthly limit the app rotates to the next. "
-                         "Keys typed here are saved in licer_settings.json on this PC only.")
+                         "Keys typed here are saved in licer_settings.json on this PC only.\n"
+                         "Use only keys you are entitled to use: OpenRouter and API-Sports "
+                         "terms forbid creating multiple accounts to multiply free-plan "
+                         "limits (and OpenRouter governs free caps globally, so extra "
+                         "accounts raise nothing). Rotation is meant for your own keys - "
+                         "e.g. a revoked/breached key, or paid team seats.")
         key_note.setObjectName("muted")
         key_note.setWordWrap(True)
         lay.addWidget(key_note)
