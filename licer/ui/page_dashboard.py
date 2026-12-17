@@ -4,8 +4,8 @@ and results on the left."""
 from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QListView,
-                               QListWidget, QListWidgetItem, QTabWidget,
-                               QVBoxLayout, QWidget)
+                               QListWidget, QListWidgetItem, QScrollArea,
+                               QTabWidget, QVBoxLayout, QWidget)
 
 from . import theme
 from .widgets import (ClickableFrame, card, cell, crest_icon, crest_label,
@@ -81,7 +81,17 @@ class DashboardPage(QWidget):
         self._live_items = []
         self._featured_match = None
 
-        root = QVBoxLayout(self)
+        # The whole page scrolls (v1.1.1): stats, tabs and standings all get
+        # their natural height instead of crush-squeezing on shorter windows.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        inner = QWidget()
+        scroll.setWidget(inner)
+        root = QVBoxLayout(inner)
         root.setContentsMargins(18, 14, 18, 14)
         root.setSpacing(10)
 
@@ -181,10 +191,12 @@ class DashboardPage(QWidget):
         self.teams.setGridSize(QSize(128, 112))
         self.teams.setSpacing(6)
         self.teams.setWordWrap(True)
+        self.teams.setMinimumHeight(260)
         self.teams.itemDoubleClicked.connect(self._team_double)
         self.tabs.addTab(self.teams, "Teams & Crests")
 
         self.fixtures = QListWidget()
+        self.fixtures.setMinimumHeight(260)
         self.fixtures.setIconSize(QSize(46, 20))
         self.fixtures.itemDoubleClicked.connect(self._fixture_double)
         self.tabs.addTab(self.fixtures, "Fixtures")
@@ -193,6 +205,7 @@ class DashboardPage(QWidget):
         self.fx_note.setWordWrap(True)
 
         self.results = QListWidget()
+        self.results.setMinimumHeight(260)
         self.results.setIconSize(QSize(46, 20))
         self.tabs.addTab(self.results, "Results")
 
@@ -205,6 +218,7 @@ class DashboardPage(QWidget):
         lg_card, lg_lay = card("Leagues")
         self.league_list = QListWidget()
         self.league_list.setMaximumHeight(230)
+        self.league_list.setMinimumHeight(120)
         self.league_list.currentTextChanged.connect(self._league_row_changed)
         lg_lay.addWidget(self.league_list)
         right.addWidget(lg_card)
@@ -212,6 +226,9 @@ class DashboardPage(QWidget):
         tb_card, tb_lay = card("Standings")
         self.table = make_table(["#", "Team", "P", "Pts", "GD", "Form"], stretch=1)
         self.table.setIconSize(QSize(22, 22))
+        self.table.setMinimumHeight(220)
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.table.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.table.verticalHeader().setDefaultSectionSize(30)
         self.table.cellDoubleClicked.connect(self._table_double)
         tb_lay.addWidget(self.table)
@@ -219,7 +236,8 @@ class DashboardPage(QWidget):
 
         right_frame = QWidget()
         right_frame.setLayout(right)
-        right_frame.setMaximumWidth(360)
+        right_frame.setMinimumWidth(340)
+        right_frame.setMaximumWidth(440)
         body.addWidget(right_frame, 2)
 
         self.hint = QLabel("Double-click a team to analyse it. Double-click a fixture to predict it.")
@@ -295,9 +313,10 @@ class DashboardPage(QWidget):
     def _fill_stats(self):
         while self.stats_row.count():
             item = self.stats_row.takeAt(0)
-            if item.widget():
-                item.widget().setParent(None)
-                item.widget().deleteLater()
+            w = item.widget()
+            if w is not None:
+                w.setParent(None)
+                w.deleteLater()
         divs = self.state.leagues()
         n_teams = len({t for d in divs for t in self.state.teams(d)})
         n_fixtures = len(self.state.fixtures)
@@ -327,8 +346,11 @@ class DashboardPage(QWidget):
             lab = QLabel(form_html(r["form"][-3:]))
             lab.setAlignment(Qt.AlignCenter)
             t.setCellWidget(i - 1, 5, lab)
-        for c, w in ((0, 26), (2, 34), (3, 40), (4, 40)):
+        # Fixed columns sized to the capped right column (340-440px) so the
+        # table never needs a horizontal scrollbar; Team/Form stretch.
+        for c, w in ((0, 30), (2, 36), (3, 44), (4, 48)):
             t.setColumnWidth(c, w)
+        t.setColumnWidth(5, 76)
 
     def _fill_teams(self):
         self.teams.clear()
@@ -349,9 +371,9 @@ class DashboardPage(QWidget):
             self.fx_note.setText("")
         else:
             self.fx_note.setText(
-                "No upcoming fixtures loaded for this league. Save the football-data.co.uk "
-                "fixtures file as fixtures.csv in the data folder, or pick any two teams on "
-                "the Predictions page.")
+                "No upcoming fixtures loaded for this league yet. Open Settings -> "
+                "\"Refresh data\" to fetch them automatically, or pick any two teams "
+                "on the Predictions page.")
 
     def _fill_results(self):
         self.results.clear()
