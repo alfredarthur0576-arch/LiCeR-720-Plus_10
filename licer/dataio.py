@@ -165,6 +165,33 @@ def _row_to_match_footystats(row, fallback_div=None):
                 fthg=_int(row.get("FTHG")), ftag=_int(row.get("FTAG")))
 
 
+def _row_to_match_footystats2(row, fallback_div=None):
+    """The DNK.csv/SWZ.csv shape (FootyStats season dumps back to 2012):
+    Country,League,Season,Date,Time,Home,Away,HG,AG,Res,PSCH...B365CH...
+    Division comes from the filename guess (DNK/SWZ), odds from Max*/Avg*."""
+    div = fallback_div
+    if div not in LEAGUES:
+        return None
+    d = parse_date(row.get("Date"))
+    home = (row.get("Home") or "").strip()
+    away = (row.get("Away") or "").strip()
+    if d is None or not home or not away:
+        return None
+    m = Match(div=div, date=d, time=(row.get("Time") or "").strip(),
+              home=home, away=away,
+              fthg=_int(row.get("HG")), ftag=_int(row.get("AG")))
+    m.mkt = {"1": _float(row.get("AvgCH")), "X": _float(row.get("AvgCD")),
+             "2": _float(row.get("AvgCA")),
+             "O2.5": _float(row.get("AvgC>2.5")), "U2.5": _float(row.get("AvgC<2.5"))}
+    m.mkt = {k: v for k, v in m.mkt.items() if v and v > 1.0}
+    m.b365 = {"1": _float(row.get("B365CH")), "X": _float(row.get("B365CD")),
+              "2": _float(row.get("B365CA"))}
+    m.b365 = {k: v for k, v in m.b365.items() if v and v > 1.0}
+    if not m.mkt:
+        m.mkt = dict(m.b365)
+    return m
+
+
 def _row_to_match_richstats(row, fallback_div=None):
     """A per-match stats export with 'score' as one field ('1-3') and
     shots given as 'made of total' (e.g. '3 of 10' shots on target)."""
@@ -252,6 +279,8 @@ def load_all(data_dir):
             parser = _row_to_match_footystats
         elif {"home_team", "away_team", "score"} <= cols:
             parser = _row_to_match_richstats
+        elif {"Home", "Away", "HG", "AG", "Date"} <= cols:
+            parser = _row_to_match_footystats2
         else:
             problems.append(f"{name}: column layout not recognised, skipped")
             continue

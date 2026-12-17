@@ -1,0 +1,141 @@
+Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR
+UECL,20/09/2023,14:30,Lille,Olimpija Ljubljana,2,0,H
+UECL,21/09/2023,19:00,Club Brugge,Besiktas,1,1,D
+UECL,21/09/2023,19:00,Dinamo Zagreb,FC Astana,5,1,H
+UECL,21/09/2023,16:45,Eintracht Frankfurt,Aberdeen,2,1,H
+UECL,21/09/2023,19:00,FC Lugano,Bodo/Glimt,0,0,D
+UECL,21/09/2023,19:00,FC Zorya Luhansk,KAA Gent,1,1,D
+UECL,21/09/2023,16:45,Fenerbahce,FC Nordsjælland,3,1,H
+UECL,21/09/2023,16:45,Ferencvaros,Cukaricki Belgrade,3,1,H
+UECL,21/09/2023,16:45,HJK Helsinki,PAOK,2,3,A
+UECL,21/09/2023,16:45,Legia Warsaw,Aston Villa,3,2,H
+UECL,21/09/2023,16:45,Ludogorets Razgrad,FC Spartak Trnava,4,0,H
+UECL,21/09/2023,19:00,Maccabi Tel-Aviv,Breidablik,3,2,H
+UECL,21/09/2023,16:45,Racing Genk,Fiorentina,2,2,D
+UECL,21/09/2023,19:00,Slovan Bratislava,KI Klaksvik,2,1,H
+UECL,21/09/2023,19:00,Viktoria Plzen,Ballkani,1,0,H
+UECL,21/09/2023,16:45,Zrinjski Mostar,AZ Alkmaar,4,3,H
+UECL,05/10/2023,19:00,AZ Alkmaar,Legia Warsaw,1,0,H
+UECL,05/10/2023,19:00,Aberdeen,HJK Helsinki,1,1,D
+UECL,05/10/2023,19:00,Aston Villa,Zrinjski Mostar,1,0,H
+UECL,05/10/2023,16:45,Ballkani,Dinamo Zagreb,2,0,H
+UECL,05/10/2023,16:45,Besiktas,FC Lugano,2,3,A
+UECL,05/10/2023,16:45,Bodo/Glimt,Club Brugge,0,1,A
+UECL,05/10/2023,16:45,Breidablik,FC Zorya Luhansk,0,1,A
+UECL,05/10/2023,19:00,Cukaricki Belgrade,Racing Genk,0,2,A
+UECL,05/10/2023,14:30,FC Astana,Viktoria Plzen,1,2,A
+UECL,05/10/2023,19:00,FC Nordsjælland,Ludogorets Razgrad,7,1,H
+UECL,05/10/2023,19:00,FC Spartak Trnava,Fenerbahce,1,2,A
+UECL,05/10/2023,19:00,Fiorentina,Ferencvaros,2,2,D
+UECL,05/10/2023,16:45,KAA Gent,Maccabi Tel-Aviv,2,0,H
+UECL,05/10/2023,16:45,KI Klaksvik,Lille,0,0,D
+UECL,05/10/2023,16:45,Olimpija Ljubljana,Slovan Bratislava,0,1,A
+UECL,05/10/2023,19:00,PAOK,Eintracht Frankfurt,2,1,H
+UECL,26/10/2023,16:45,AZ Alkmaar,Aston Villa,1,4,A
+UECL,26/10/2023,19:00,Aberdeen,PAOK,2,3,A
+UECL,26/10/2023,16:45,Ballkani,FC Astana,1,2,A
+UECL,26/10/2023,19:00,Bodo/Glimt,Besiktas,3,1,H
+UECL,26/10/2023,19:00,Dinamo Zagreb,Viktoria Plzen,0,1,A
+UECL,26/10/2023,19:00,Eintracht Frankfurt,HJK Helsinki,6,0,H
+UECL,26/10/2023,16:45,FC Lugano,Club Brugge,1,3,A
+UECL,26/10/2023,19:00,FC Spartak Trnava,FC Nordsjælland,0,2,A
+UECL,26/10/2023,16:45,Fenerbahce,Ludogorets Razgrad,3,1,H
+UECL,26/10/2023,19:00,Fiorentina,Cukaricki Belgrade,6,0,H
+UECL,26/10/2023,16:45,KAA Gent,Breidablik,5,0,H
+UECL,26/10/2023,16:45,KI Klaksvik,Olimpija Ljubljana,3,0,H
+UECL,26/10/2023,16:45,Lille,Slovan Bratislava,2,1,H
+UECL,26/10/2023,19:00,Racing Genk,Ferencvaros,0,0,D
+UECL,26/10/2023,19:00,Zrinjski Mostar,Legia Warsaw,1,2,A
+UECL,09/11/2023,20:00,Aston Villa,AZ Alkmaar,2,1,H
+UECL,09/11/2023,17:45,Besiktas,Bodo/Glimt,1,2,A
+UECL,09/11/2023,20:00,Breidablik,KAA Gent,2,3,A
+UECL,09/11/2023,20:00,Club Brugge,FC Lugano,2,0,H
+UECL,09/11/2023,17:45,Cukaricki Belgrade,Fiorentina,0,1,A
+UECL,09/11/2023,15:30,FC Astana,Ballkani,0,0,D
+UECL,09/11/2023,17:45,FC Nordsjælland,FC Spartak Trnava,1,1,D
+UECL,09/11/2023,20:00,FC Zorya Luhansk,Maccabi Tel-Aviv,1,3,A
+UECL,09/11/2023,17:45,Ferencvaros,Racing Genk,1,1,D
+UECL,09/11/2023,17:45,HJK Helsinki,Eintracht Frankfurt,0,1,A
+UECL,09/11/2023,17:45,Legia Warsaw,Zrinjski Mostar,2,0,H
+UECL,09/11/2023,20:00,Ludogorets Razgrad,Fenerbahce,2,0,H
+UECL,09/11/2023,20:00,Olimpija Ljubljana,KI Klaksvik,2,0,H
+UECL,09/11/2023,17:45,PAOK,Aberdeen,2,2,D
+UECL,09/11/2023,20:00,Slovan Bratislava,Lille,1,1,D
+UECL,09/11/2023,17:45,Viktoria Plzen,Dinamo Zagreb,1,0,H
+UECL,30/11/2023,17:45,AZ Alkmaar,Zrinjski Mostar,1,0,H
+UECL,30/11/2023,20:00,Aston Villa,Legia Warsaw,2,1,H
+UECL,30/11/2023,17:45,Ballkani,Viktoria Plzen,0,1,A
+UECL,30/11/2023,17:45,Besiktas,Club Brugge,0,5,A
+UECL,30/11/2023,17:45,Bodo/Glimt,FC Lugano,5,2,H
+UECL,30/11/2023,13:00,Breidablik,Maccabi Tel-Aviv,1,2,A
+UECL,30/11/2023,20:00,Cukaricki Belgrade,Ferencvaros,1,2,A
+UECL,30/11/2023,20:00,Eintracht Frankfurt,PAOK,1,2,A
+UECL,30/11/2023,15:30,FC Astana,Dinamo Zagreb,0,2,A
+UECL,30/11/2023,20:00,FC Nordsjælland,Fenerbahce,6,1,H
+UECL,30/11/2023,20:00,FC Spartak Trnava,Ludogorets Razgrad,1,2,A
+UECL,30/11/2023,20:00,Fiorentina,Racing Genk,2,1,H
+UECL,30/11/2023,17:45,HJK Helsinki,Aberdeen,2,2,D
+UECL,30/11/2023,17:45,KAA Gent,FC Zorya Luhansk,4,1,H
+UECL,30/11/2023,17:45,KI Klaksvik,Slovan Bratislava,1,2,A
+UECL,30/11/2023,17:45,Olimpija Ljubljana,Lille,0,2,A
+UECL,14/12/2023,17:45,Aberdeen,Eintracht Frankfurt,2,0,H
+UECL,14/12/2023,20:00,Club Brugge,Bodo/Glimt,3,1,H
+UECL,14/12/2023,20:00,Dinamo Zagreb,Ballkani,3,0,H
+UECL,14/12/2023,20:00,FC Lugano,Besiktas,0,2,A
+UECL,14/12/2023,20:00,FC Zorya Luhansk,Breidablik,4,0,H
+UECL,14/12/2023,17:45,Fenerbahce,FC Spartak Trnava,4,0,H
+UECL,14/12/2023,17:45,Ferencvaros,Fiorentina,1,1,D
+UECL,14/12/2023,17:45,Legia Warsaw,AZ Alkmaar,2,0,H
+UECL,14/12/2023,20:00,Lille,KI Klaksvik,3,0,H
+UECL,14/12/2023,17:45,Ludogorets Razgrad,FC Nordsjælland,1,0,H
+UECL,14/12/2023,20:00,Maccabi Tel-Aviv,KAA Gent,3,1,H
+UECL,14/12/2023,17:45,PAOK,HJK Helsinki,4,2,H
+UECL,14/12/2023,17:45,Racing Genk,Cukaricki Belgrade,2,0,H
+UECL,14/12/2023,20:00,Slovan Bratislava,Olimpija Ljubljana,1,2,A
+UECL,14/12/2023,20:00,Viktoria Plzen,FC Astana,3,0,H
+UECL,14/12/2023,17:45,Zrinjski Mostar,Aston Villa,1,1,D
+UECL,15/02/2024,20:00,Ajax Amsterdam,Bodo/Glimt,2,2,D
+UECL,15/02/2024,20:00,Maccabi Haifa,KAA Gent,1,0,H
+UECL,15/02/2024,17:45,Molde,Legia Warsaw,3,2,H
+UECL,15/02/2024,17:45,Olympiacos,Ferencvaros,1,0,H
+UECL,15/02/2024,20:00,Real Betis,Dinamo Zagreb,0,1,A
+UECL,15/02/2024,17:45,SK Sturm Graz,Slovan Bratislava,4,1,H
+UECL,15/02/2024,20:00,Servette,Ludogorets Razgrad,0,0,D
+UECL,15/02/2024,17:45,Union St.-Gilloise,Eintracht Frankfurt,2,2,D
+UECL,21/02/2024,17:00,KAA Gent,Maccabi Haifa,1,1,D
+UECL,22/02/2024,17:45,Bodo/Glimt,Ajax Amsterdam,1,2,A
+UECL,22/02/2024,17:45,Dinamo Zagreb,Real Betis,1,1,D
+UECL,22/02/2024,20:00,Eintracht Frankfurt,Union St.-Gilloise,1,2,A
+UECL,22/02/2024,20:00,Ferencvaros,Olympiacos,0,1,A
+UECL,22/02/2024,20:00,Legia Warsaw,Molde,0,3,A
+UECL,22/02/2024,17:45,Ludogorets Razgrad,Servette,0,1,A
+UECL,22/02/2024,20:00,Slovan Bratislava,SK Sturm Graz,0,1,A
+UECL,07/03/2024,17:45,Ajax Amsterdam,Aston Villa,0,0,D
+UECL,07/03/2024,20:00,Dinamo Zagreb,PAOK,2,0,H
+UECL,07/03/2024,20:00,Maccabi Haifa,Fiorentina,3,4,A
+UECL,07/03/2024,17:45,Molde,Club Brugge,2,1,H
+UECL,07/03/2024,17:45,Olympiacos,Maccabi Tel-Aviv,1,4,A
+UECL,07/03/2024,17:45,SK Sturm Graz,Lille,0,3,A
+UECL,07/03/2024,20:00,Servette,Viktoria Plzen,0,0,D
+UECL,07/03/2024,20:00,Union St.-Gilloise,Fenerbahce,0,3,A
+UECL,14/03/2024,20:00,Aston Villa,Ajax Amsterdam,4,0,H
+UECL,14/03/2024,20:00,Club Brugge,Molde,3,0,H
+UECL,14/03/2024,17:45,Fenerbahce,Union St.-Gilloise,0,1,A
+UECL,14/03/2024,17:45,Fiorentina,Maccabi Haifa,1,1,D
+UECL,14/03/2024,20:00,Lille,SK Sturm Graz,1,1,D
+UECL,14/03/2024,20:00,Maccabi Tel-Aviv,Olympiacos,1,6,A
+UECL,14/03/2024,17:45,PAOK,Dinamo Zagreb,5,1,H
+UECL,14/03/2024,17:45,Viktoria Plzen,Servette,0,0,D
+UECL,11/04/2024,19:00,Aston Villa,Lille,2,1,H
+UECL,11/04/2024,19:00,Club Brugge,PAOK,1,0,H
+UECL,11/04/2024,16:45,Olympiacos,Fenerbahce,3,2,H
+UECL,11/04/2024,16:45,Viktoria Plzen,Fiorentina,0,0,D
+UECL,18/04/2024,19:00,Fenerbahce,Olympiacos,1,0,H
+UECL,18/04/2024,16:45,Fiorentina,Viktoria Plzen,2,0,H
+UECL,18/04/2024,16:45,Lille,Aston Villa,2,1,H
+UECL,18/04/2024,19:00,PAOK,Club Brugge,0,2,A
+UECL,02/05/2024,19:00,Aston Villa,Olympiacos,2,4,A
+UECL,02/05/2024,19:00,Fiorentina,Club Brugge,3,2,H
+UECL,08/05/2024,16:45,Club Brugge,Fiorentina,1,1,D
+UECL,09/05/2024,19:00,Olympiacos,Aston Villa,2,0,H
+UECL,29/05/2024,19:00,Olympiacos,Fiorentina,1,0,H

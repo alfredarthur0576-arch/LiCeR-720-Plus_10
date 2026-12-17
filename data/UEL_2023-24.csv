@@ -1,0 +1,142 @@
+Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR
+UEL,21/09/2023,19:00,Ajax Amsterdam,Marseille,3,3,D
+UEL,21/09/2023,19:00,Atalanta,Raków Czestochowa,2,0,H
+UEL,21/09/2023,16:45,Bayer Leverkusen,BK Häcken,4,0,H
+UEL,21/09/2023,19:00,Brighton & Hove Albion,AEK Athens,2,3,A
+UEL,21/09/2023,16:45,FK Qarabag,Molde,1,0,H
+UEL,21/09/2023,16:45,LASK Linz,Liverpool,1,3,A
+UEL,21/09/2023,19:00,Olympiacos,SC Freiburg,2,3,A
+UEL,21/09/2023,16:45,Panathinaikos,Villarreal,2,0,H
+UEL,21/09/2023,19:00,Rangers,Real Betis,1,0,H
+UEL,21/09/2023,19:00,SK Sturm Graz,Sporting CP,1,2,A
+UEL,21/09/2023,16:45,Servette,Slavia Prague,0,2,A
+UEL,21/09/2023,16:45,Sheriff Tiraspol,AS Roma,1,2,A
+UEL,21/09/2023,19:00,Sparta Prague,Aris Limassol,3,2,H
+UEL,21/09/2023,16:45,Stade Rennais,Maccabi Haifa,3,0,H
+UEL,21/09/2023,16:55,Union St.-Gilloise,Toulouse,1,1,D
+UEL,21/09/2023,19:00,West Ham United,FK TSC,3,1,H
+UEL,05/10/2023,16:45,AEK Athens,Ajax Amsterdam,1,1,D
+UEL,05/10/2023,19:00,AS Roma,Servette,4,0,H
+UEL,05/10/2023,16:45,Aris Limassol,Rangers,2,1,H
+UEL,05/10/2023,19:00,BK Häcken,FK Qarabag,0,1,A
+UEL,05/10/2023,16:45,FK TSC,Olympiacos,2,2,D
+UEL,05/10/2023,19:00,Liverpool,Union St.-Gilloise,2,0,H
+UEL,05/10/2023,19:00,Maccabi Haifa,Panathinaikos,0,0,D
+UEL,05/10/2023,16:45,Marseille,Brighton & Hove Albion,2,2,D
+UEL,05/10/2023,19:00,Molde,Bayer Leverkusen,1,2,A
+UEL,05/10/2023,16:45,Raków Czestochowa,SK Sturm Graz,0,1,A
+UEL,05/10/2023,16:45,Real Betis,Sparta Prague,2,1,H
+UEL,05/10/2023,16:45,SC Freiburg,West Ham United,1,2,A
+UEL,05/10/2023,19:00,Slavia Prague,Sheriff Tiraspol,6,0,H
+UEL,05/10/2023,16:45,Sporting CP,Atalanta,1,2,A
+UEL,05/10/2023,19:00,Toulouse,LASK Linz,1,0,H
+UEL,05/10/2023,19:00,Villarreal,Stade Rennais,1,0,H
+UEL,26/10/2023,19:00,AS Roma,Slavia Prague,2,0,H
+UEL,26/10/2023,16:45,Aris Limassol,Real Betis,0,1,A
+UEL,26/10/2023,19:00,Bayer Leverkusen,FK Qarabag,5,1,H
+UEL,26/10/2023,19:00,Brighton & Hove Albion,Ajax Amsterdam,2,0,H
+UEL,26/10/2023,16:45,FK TSC,SC Freiburg,1,3,A
+UEL,26/10/2023,19:00,Liverpool,Toulouse,5,1,H
+UEL,26/10/2023,16:45,Marseille,AEK Athens,3,1,H
+UEL,26/10/2023,16:45,Molde,BK Häcken,5,1,H
+UEL,26/10/2023,16:45,Olympiacos,West Ham United,2,1,H
+UEL,26/10/2023,19:00,Panathinaikos,Stade Rennais,1,2,A
+UEL,26/10/2023,16:45,Raków Czestochowa,Sporting CP,1,1,D
+UEL,26/10/2023,16:45,SK Sturm Graz,Atalanta,2,2,D
+UEL,26/10/2023,19:00,Sheriff Tiraspol,Servette,1,1,D
+UEL,26/10/2023,16:45,Sparta Prague,Rangers,0,0,D
+UEL,26/10/2023,19:00,Union St.-Gilloise,LASK Linz,2,1,H
+UEL,09/11/2023,20:00,AEK Athens,Marseille,0,2,A
+UEL,09/11/2023,17:45,Ajax Amsterdam,Brighton & Hove Albion,0,2,A
+UEL,09/11/2023,20:00,Atalanta,SK Sturm Graz,1,0,H
+UEL,09/11/2023,20:00,BK Häcken,Molde,1,3,A
+UEL,09/11/2023,17:45,FK Qarabag,Bayer Leverkusen,0,1,A
+UEL,09/11/2023,17:45,LASK Linz,Union St.-Gilloise,3,0,H
+UEL,09/11/2023,17:45,Maccabi Haifa,Villarreal,1,2,A
+UEL,09/11/2023,20:00,Rangers,Sparta Prague,2,1,H
+UEL,09/11/2023,20:00,Real Betis,Aris Limassol,4,1,H
+UEL,09/11/2023,20:00,SC Freiburg,FK TSC,5,0,H
+UEL,09/11/2023,17:45,Servette,Sheriff Tiraspol,2,1,H
+UEL,09/11/2023,17:45,Slavia Prague,AS Roma,2,0,H
+UEL,09/11/2023,20:00,Sporting CP,Raków Czestochowa,2,1,H
+UEL,09/11/2023,17:45,Stade Rennais,Panathinaikos,3,1,H
+UEL,09/11/2023,17:45,Toulouse,Liverpool,3,2,H
+UEL,09/11/2023,20:00,West Ham United,Olympiacos,1,0,H
+UEL,30/11/2023,17:45,AEK Athens,Brighton & Hove Albion,0,1,A
+UEL,30/11/2023,17:45,Atalanta,Sporting CP,1,1,D
+UEL,30/11/2023,20:00,BK Häcken,Bayer Leverkusen,0,2,A
+UEL,30/11/2023,17:45,FK TSC,West Ham United,0,1,A
+UEL,30/11/2023,20:00,Liverpool,LASK Linz,4,0,H
+UEL,30/11/2023,17:45,Maccabi Haifa,Stade Rennais,0,3,A
+UEL,30/11/2023,20:00,Marseille,Ajax Amsterdam,4,3,H
+UEL,30/11/2023,20:00,Molde,FK Qarabag,2,2,D
+UEL,30/11/2023,20:00,Rangers,Aris Limassol,1,1,D
+UEL,30/11/2023,17:45,SC Freiburg,Olympiacos,5,0,H
+UEL,30/11/2023,17:45,SK Sturm Graz,Raków Czestochowa,0,1,A
+UEL,30/11/2023,20:00,Servette,AS Roma,1,1,D
+UEL,30/11/2023,20:00,Sheriff Tiraspol,Slavia Prague,2,3,A
+UEL,30/11/2023,17:45,Sparta Prague,Real Betis,1,0,H
+UEL,30/11/2023,20:00,Toulouse,Union St.-Gilloise,0,0,D
+UEL,30/11/2023,20:00,Villarreal,Panathinaikos,3,2,H
+UEL,06/12/2023,20:00,Villarreal,Maccabi Haifa,0,0,D
+UEL,14/12/2023,17:45,AS Roma,Sheriff Tiraspol,3,0,H
+UEL,14/12/2023,20:00,Ajax Amsterdam,AEK Athens,3,1,H
+UEL,14/12/2023,20:00,Aris Limassol,Sparta Prague,1,3,A
+UEL,14/12/2023,17:45,Bayer Leverkusen,Molde,5,1,H
+UEL,14/12/2023,20:00,Brighton & Hove Albion,Marseille,1,0,H
+UEL,14/12/2023,17:45,FK Qarabag,BK Häcken,2,1,H
+UEL,14/12/2023,17:45,LASK Linz,Toulouse,1,2,A
+UEL,14/12/2023,20:00,Olympiacos,FK TSC,5,2,H
+UEL,14/12/2023,17:45,Panathinaikos,Maccabi Haifa,1,2,A
+UEL,14/12/2023,20:00,Raków Czestochowa,Atalanta,0,4,A
+UEL,14/12/2023,20:00,Real Betis,Rangers,2,3,A
+UEL,14/12/2023,17:45,Slavia Prague,Servette,4,0,H
+UEL,14/12/2023,20:00,Sporting CP,SK Sturm Graz,3,0,H
+UEL,14/12/2023,17:45,Stade Rennais,Villarreal,2,3,A
+UEL,14/12/2023,17:45,Union St.-Gilloise,Liverpool,2,1,H
+UEL,14/12/2023,20:00,West Ham United,SC Freiburg,2,0,H
+UEL,15/02/2024,20:00,AC Milan,Stade Rennais,3,0,H
+UEL,15/02/2024,20:00,Benfica,Toulouse,2,1,H
+UEL,15/02/2024,20:00,Braga,FK Qarabag,2,4,A
+UEL,15/02/2024,17:45,Feyenoord Rotterdam,AS Roma,1,1,D
+UEL,15/02/2024,17:45,Galatasaray,Sparta Prague,3,2,H
+UEL,15/02/2024,20:00,Lens,SC Freiburg,0,0,D
+UEL,15/02/2024,17:45,Shakhtar Donetsk,Marseille,2,2,D
+UEL,15/02/2024,17:45,Young Boys,Sporting CP,1,3,A
+UEL,22/02/2024,20:00,AS Roma,Feyenoord Rotterdam,1,1,D
+UEL,22/02/2024,17:45,FK Qarabag,Braga,2,3,A
+UEL,22/02/2024,20:00,Marseille,Shakhtar Donetsk,3,1,H
+UEL,22/02/2024,17:45,SC Freiburg,Lens,3,2,H
+UEL,22/02/2024,20:00,Sparta Prague,Galatasaray,4,1,H
+UEL,22/02/2024,20:00,Sporting CP,Young Boys,1,1,D
+UEL,22/02/2024,17:45,Stade Rennais,AC Milan,3,2,H
+UEL,22/02/2024,17:45,Toulouse,Benfica,0,0,D
+UEL,06/03/2024,17:45,Sporting CP,Atalanta,1,1,D
+UEL,07/03/2024,20:00,AC Milan,Slavia Prague,4,2,H
+UEL,07/03/2024,17:45,AS Roma,Brighton & Hove Albion,4,0,H
+UEL,07/03/2024,20:00,Benfica,Rangers,2,2,D
+UEL,07/03/2024,17:45,FK Qarabag,Bayer Leverkusen,2,2,D
+UEL,07/03/2024,20:00,Marseille,Villarreal,4,0,H
+UEL,07/03/2024,20:00,SC Freiburg,West Ham United,1,0,H
+UEL,07/03/2024,17:45,Sparta Prague,Liverpool,1,5,A
+UEL,14/03/2024,20:00,Atalanta,Sporting CP,2,1,H
+UEL,14/03/2024,20:00,Bayer Leverkusen,FK Qarabag,3,2,H
+UEL,14/03/2024,20:00,Brighton & Hove Albion,AS Roma,1,0,H
+UEL,14/03/2024,20:00,Liverpool,Sparta Prague,6,1,H
+UEL,14/03/2024,17:45,Rangers,Benfica,0,1,A
+UEL,14/03/2024,17:45,Slavia Prague,AC Milan,1,3,A
+UEL,14/03/2024,17:45,Villarreal,Marseille,3,1,H
+UEL,14/03/2024,17:45,West Ham United,SC Freiburg,5,0,H
+UEL,11/04/2024,19:00,AC Milan,AS Roma,0,1,A
+UEL,11/04/2024,19:00,Bayer Leverkusen,West Ham United,2,0,H
+UEL,11/04/2024,19:00,Benfica,Marseille,2,1,H
+UEL,11/04/2024,19:00,Liverpool,Atalanta,0,3,A
+UEL,18/04/2024,19:00,AS Roma,AC Milan,2,1,H
+UEL,18/04/2024,19:00,Atalanta,Liverpool,0,1,A
+UEL,18/04/2024,19:00,Marseille,Benfica,1,0,H
+UEL,18/04/2024,19:00,West Ham United,Bayer Leverkusen,1,1,D
+UEL,02/05/2024,19:00,AS Roma,Bayer Leverkusen,0,2,A
+UEL,02/05/2024,19:00,Marseille,Atalanta,1,1,D
+UEL,09/05/2024,19:00,Atalanta,Marseille,3,0,H
+UEL,09/05/2024,19:00,Bayer Leverkusen,AS Roma,2,2,D
+UEL,22/05/2024,19:00,Atalanta,Bayer Leverkusen,3,0,H

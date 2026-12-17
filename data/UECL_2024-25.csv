@@ -1,0 +1,154 @@
+Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR
+UECL,02/10/2024,14:30,Istanbul Basaksehir,Rapid Vienna,1,2,A
+UECL,02/10/2024,14:30,Vitória de Guimaraes,NK Celje,3,1,H
+UECL,03/10/2024,16:45,1. FC Heidenheim 1846,Olimpija Ljubljana,2,1,H
+UECL,03/10/2024,19:00,Borac Banja Luka,Panathinaikos,1,1,D
+UECL,03/10/2024,16:45,Cercle Brugge KSV,St. Gallen,6,2,H
+UECL,03/10/2024,19:00,Chelsea,KAA Gent,4,2,H
+UECL,03/10/2024,16:45,Dinamo Minsk,Heart of Midlothian,1,2,A
+UECL,03/10/2024,19:00,F.C. København,Jagiellonia Bialystok,1,2,A
+UECL,03/10/2024,16:45,FC Astana,FK TSC,1,0,H
+UECL,03/10/2024,19:00,FC Lugano,HJK Helsinki,3,0,H
+UECL,03/10/2024,16:45,FC Noah,Mlada Boleslav,2,0,H
+UECL,03/10/2024,19:00,Fiorentina,The New Saints,2,0,H
+UECL,03/10/2024,19:00,LASK Linz,Djurgården,2,2,D
+UECL,03/10/2024,16:45,Legia Warsaw,Real Betis,1,0,H
+UECL,03/10/2024,16:45,Molde,Larne,3,0,H
+UECL,03/10/2024,16:45,Omonia Nicosia,Vikingur Reykjavik,4,0,H
+UECL,03/10/2024,19:00,Petrocub,Pafos,1,4,A
+UECL,03/10/2024,19:00,Shamrock Rovers,Apoel Nicosia,1,1,D
+UECL,24/10/2024,16:45,Apoel Nicosia,Borac Banja Luka,0,1,A
+UECL,24/10/2024,16:45,Djurgården,Vitória de Guimaraes,1,2,A
+UECL,24/10/2024,19:00,FK TSC,Legia Warsaw,0,3,A
+UECL,24/10/2024,19:00,HJK Helsinki,Dinamo Minsk,1,0,H
+UECL,24/10/2024,16:45,Heart of Midlothian,Omonia Nicosia,2,0,H
+UECL,24/10/2024,16:45,Jagiellonia Bialystok,Petrocub,2,0,H
+UECL,24/10/2024,16:45,KAA Gent,Molde,2,1,H
+UECL,24/10/2024,16:45,Larne,Shamrock Rovers,1,4,A
+UECL,24/10/2024,19:00,Mlada Boleslav,FC Lugano,0,1,A
+UECL,24/10/2024,16:45,NK Celje,Istanbul Basaksehir,5,1,H
+UECL,24/10/2024,19:00,Olimpija Ljubljana,LASK Linz,2,0,H
+UECL,24/10/2024,19:00,Pafos,1. FC Heidenheim 1846,0,1,A
+UECL,24/10/2024,16:45,Panathinaikos,Chelsea,1,4,A
+UECL,24/10/2024,16:45,Rapid Vienna,FC Noah,1,0,H
+UECL,24/10/2024,19:00,Real Betis,F.C. København,1,1,D
+UECL,24/10/2024,16:45,St. Gallen,Fiorentina,2,4,A
+UECL,24/10/2024,19:00,The New Saints,FC Astana,2,0,H
+UECL,24/10/2024,14:30,Vikingur Reykjavik,Cercle Brugge KSV,3,1,H
+UECL,07/11/2024,20:00,Apoel Nicosia,Fiorentina,2,1,H
+UECL,07/11/2024,20:00,Chelsea,FC Noah,8,0,H
+UECL,07/11/2024,20:00,Djurgården,Panathinaikos,2,1,H
+UECL,07/11/2024,20:00,F.C. København,Istanbul Basaksehir,2,2,D
+UECL,07/11/2024,17:45,FK TSC,FC Lugano,4,1,H
+UECL,07/11/2024,17:45,HJK Helsinki,Olimpija Ljubljana,0,2,A
+UECL,07/11/2024,20:00,Heart of Midlothian,1. FC Heidenheim 1846,0,2,A
+UECL,07/11/2024,20:00,Jagiellonia Bialystok,Molde,3,0,H
+UECL,07/11/2024,17:45,KAA Gent,Omonia Nicosia,1,0,H
+UECL,07/11/2024,20:00,LASK Linz,Cercle Brugge KSV,0,0,D
+UECL,07/11/2024,20:00,Larne,St. Gallen,1,2,A
+UECL,07/11/2024,17:45,Legia Warsaw,Dinamo Minsk,4,0,H
+UECL,07/11/2024,17:45,Pafos,FC Astana,1,0,H
+UECL,07/11/2024,17:45,Petrocub,Rapid Vienna,0,3,A
+UECL,07/11/2024,20:00,Real Betis,NK Celje,2,1,H
+UECL,07/11/2024,17:45,Shamrock Rovers,The New Saints,2,1,H
+UECL,07/11/2024,14:30,Vikingur Reykjavik,Borac Banja Luka,2,0,H
+UECL,07/11/2024,20:00,Vitória de Guimaraes,Mlada Boleslav,2,1,H
+UECL,27/11/2024,15:30,Istanbul Basaksehir,Petrocub,1,1,D
+UECL,28/11/2024,17:45,1. FC Heidenheim 1846,Chelsea,0,2,A
+UECL,28/11/2024,17:45,Borac Banja Luka,LASK Linz,2,1,H
+UECL,28/11/2024,17:45,Cercle Brugge KSV,Heart of Midlothian,2,0,H
+UECL,28/11/2024,17:45,Dinamo Minsk,F.C. København,1,2,A
+UECL,28/11/2024,15:30,FC Astana,Vitória de Guimaraes,1,1,D
+UECL,28/11/2024,20:00,FC Lugano,KAA Gent,2,0,H
+UECL,28/11/2024,17:45,FC Noah,Vikingur Reykjavik,0,0,D
+UECL,28/11/2024,20:00,Fiorentina,Pafos,3,2,H
+UECL,28/11/2024,20:00,Mlada Boleslav,Real Betis,2,1,H
+UECL,28/11/2024,17:45,Molde,Apoel Nicosia,0,1,A
+UECL,28/11/2024,17:45,NK Celje,Jagiellonia Bialystok,3,3,D
+UECL,28/11/2024,20:00,Olimpija Ljubljana,Larne,1,0,H
+UECL,28/11/2024,20:00,Omonia Nicosia,Legia Warsaw,0,3,A
+UECL,28/11/2024,17:45,Panathinaikos,HJK Helsinki,1,0,H
+UECL,28/11/2024,20:00,Rapid Vienna,Shamrock Rovers,1,1,D
+UECL,28/11/2024,17:45,St. Gallen,FK TSC,2,2,D
+UECL,28/11/2024,17:45,The New Saints,Djurgården,0,1,A
+UECL,12/12/2024,17:45,Dinamo Minsk,Larne,2,0,H
+UECL,12/12/2024,17:45,F.C. København,Heart of Midlothian,2,0,H
+UECL,12/12/2024,15:30,FC Astana,Chelsea,1,3,A
+UECL,12/12/2024,17:45,FC Noah,Apoel Nicosia,1,3,A
+UECL,12/12/2024,17:45,Fiorentina,LASK Linz,7,0,H
+UECL,12/12/2024,17:45,HJK Helsinki,Molde,2,2,D
+UECL,12/12/2024,17:45,Istanbul Basaksehir,1. FC Heidenheim 1846,3,1,H
+UECL,12/12/2024,20:00,KAA Gent,FK TSC,3,0,H
+UECL,12/12/2024,17:45,Legia Warsaw,FC Lugano,1,2,A
+UECL,12/12/2024,20:00,Mlada Boleslav,Jagiellonia Bialystok,1,0,H
+UECL,12/12/2024,17:45,Olimpija Ljubljana,Cercle Brugge KSV,1,4,A
+UECL,12/12/2024,20:00,Omonia Nicosia,Rapid Vienna,3,1,H
+UECL,12/12/2024,20:00,Pafos,NK Celje,2,0,H
+UECL,12/12/2024,17:45,Petrocub,Real Betis,0,1,A
+UECL,12/12/2024,20:00,Shamrock Rovers,Borac Banja Luka,3,0,H
+UECL,12/12/2024,20:00,St. Gallen,Vitória de Guimaraes,1,4,A
+UECL,12/12/2024,20:00,The New Saints,Panathinaikos,0,2,A
+UECL,12/12/2024,13:00,Vikingur Reykjavik,Djurgården,1,2,A
+UECL,19/12/2024,20:00,1. FC Heidenheim 1846,St. Gallen,1,1,D
+UECL,19/12/2024,20:00,Apoel Nicosia,FC Astana,1,1,D
+UECL,19/12/2024,20:00,Borac Banja Luka,Omonia Nicosia,0,0,D
+UECL,19/12/2024,20:00,Cercle Brugge KSV,Istanbul Basaksehir,1,1,D
+UECL,19/12/2024,20:00,Chelsea,Shamrock Rovers,5,1,H
+UECL,19/12/2024,20:00,Djurgården,Legia Warsaw,3,1,H
+UECL,19/12/2024,20:00,FC Lugano,Pafos,2,2,D
+UECL,19/12/2024,20:00,FK TSC,FC Noah,4,3,H
+UECL,19/12/2024,20:00,Heart of Midlothian,Petrocub,2,2,D
+UECL,19/12/2024,20:00,Jagiellonia Bialystok,Olimpija Ljubljana,0,0,D
+UECL,19/12/2024,20:00,LASK Linz,Vikingur Reykjavik,1,1,D
+UECL,19/12/2024,20:00,Larne,KAA Gent,1,0,H
+UECL,19/12/2024,20:00,Molde,Mlada Boleslav,4,3,H
+UECL,19/12/2024,20:00,NK Celje,The New Saints,3,2,H
+UECL,19/12/2024,20:00,Panathinaikos,Dinamo Minsk,4,0,H
+UECL,19/12/2024,20:00,Rapid Vienna,F.C. København,3,0,H
+UECL,19/12/2024,20:00,Real Betis,HJK Helsinki,1,0,H
+UECL,19/12/2024,20:00,Vitória de Guimaraes,Fiorentina,1,1,D
+UECL,13/02/2025,20:00,Borac Banja Luka,Olimpija Ljubljana,1,0,H
+UECL,13/02/2025,20:00,F.C. København,1. FC Heidenheim 1846,1,2,A
+UECL,13/02/2025,17:45,FK TSC,Jagiellonia Bialystok,1,3,A
+UECL,13/02/2025,20:00,KAA Gent,Real Betis,0,3,A
+UECL,13/02/2025,17:45,Molde,Shamrock Rovers,0,1,A
+UECL,13/02/2025,17:45,NK Celje,Apoel Nicosia,2,2,D
+UECL,13/02/2025,20:00,Omonia Nicosia,Pafos,1,1,D
+UECL,13/02/2025,17:45,Vikingur Reykjavik,Panathinaikos,2,1,H
+UECL,20/02/2025,17:45,1. FC Heidenheim 1846,F.C. København,1,3,A
+UECL,20/02/2025,20:00,Apoel Nicosia,NK Celje,0,2,A
+UECL,20/02/2025,20:00,Jagiellonia Bialystok,FK TSC,3,1,H
+UECL,20/02/2025,17:45,Olimpija Ljubljana,Borac Banja Luka,0,0,D
+UECL,20/02/2025,17:45,Pafos,Omonia Nicosia,2,1,H
+UECL,20/02/2025,20:00,Panathinaikos,Vikingur Reykjavik,2,0,H
+UECL,20/02/2025,17:45,Real Betis,KAA Gent,0,1,A
+UECL,20/02/2025,20:00,Shamrock Rovers,Molde,0,1,A
+UECL,06/03/2025,20:00,Borac Banja Luka,Rapid Vienna,1,1,D
+UECL,06/03/2025,17:45,F.C. København,Chelsea,1,2,A
+UECL,06/03/2025,20:00,Jagiellonia Bialystok,Cercle Brugge KSV,3,0,H
+UECL,06/03/2025,17:45,Molde,Legia Warsaw,3,2,H
+UECL,06/03/2025,20:00,NK Celje,FC Lugano,1,0,H
+UECL,06/03/2025,20:00,Pafos,Djurgården,1,0,H
+UECL,06/03/2025,17:45,Panathinaikos,Fiorentina,3,2,H
+UECL,06/03/2025,17:45,Real Betis,Vitória de Guimaraes,2,2,D
+UECL,13/03/2025,17:45,Cercle Brugge KSV,Jagiellonia Bialystok,2,0,H
+UECL,13/03/2025,20:00,Chelsea,F.C. København,1,0,H
+UECL,13/03/2025,17:45,Djurgården,Pafos,3,0,H
+UECL,13/03/2025,17:45,FC Lugano,NK Celje,5,4,H
+UECL,13/03/2025,20:00,Fiorentina,Panathinaikos,3,1,H
+UECL,13/03/2025,20:00,Legia Warsaw,Molde,2,0,H
+UECL,13/03/2025,17:45,Rapid Vienna,Borac Banja Luka,2,1,H
+UECL,13/03/2025,20:00,Vitória de Guimaraes,Real Betis,0,4,A
+UECL,10/04/2025,19:00,Djurgården,Rapid Vienna,0,1,A
+UECL,10/04/2025,16:45,Legia Warsaw,Chelsea,0,3,A
+UECL,10/04/2025,19:00,NK Celje,Fiorentina,1,2,A
+UECL,10/04/2025,19:00,Real Betis,Jagiellonia Bialystok,2,0,H
+UECL,17/04/2025,19:00,Chelsea,Legia Warsaw,1,2,A
+UECL,17/04/2025,16:45,Fiorentina,NK Celje,2,2,D
+UECL,17/04/2025,16:45,Jagiellonia Bialystok,Real Betis,1,1,D
+UECL,17/04/2025,19:00,Rapid Vienna,Djurgården,1,4,A
+UECL,01/05/2025,19:00,Djurgården,Chelsea,1,4,A
+UECL,01/05/2025,19:00,Real Betis,Fiorentina,2,1,H
+UECL,08/05/2025,19:00,Chelsea,Djurgården,1,0,H
+UECL,08/05/2025,19:00,Fiorentina,Real Betis,2,2,D
+UECL,28/05/2025,19:00,Real Betis,Chelsea,1,4,A

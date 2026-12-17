@@ -1,0 +1,91 @@
+Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR
+UECL,15/10/2026,19:00,Atalanta,Pafos,3,1,H
+UECL,15/10/2026,19:00,Brighton & Hove Albion,Kauno Zalgiris,4,0,H
+UECL,15/10/2026,16:45,CSKA Sofia,AS Monaco,1,2,A
+UECL,15/10/2026,16:45,Egnatia,FC Midtjylland,1,1,D
+UECL,15/10/2026,19:00,F.C. København,Braga,3,0,H
+UECL,15/10/2026,16:45,FC Lugano,Red Star Belgrade,3,2,H
+UECL,15/10/2026,19:00,FC Twente,FC Thun,1,0,H
+UECL,15/10/2026,16:45,Hajduk Split,Ajax Amsterdam,2,1,H
+UECL,15/10/2026,19:00,Heart of Midlothian,FC Nordsjælland,1,1,D
+UECL,15/10/2026,16:45,KAA Gent,AGF,1,0,H
+UECL,15/10/2026,16:45,KuPS Kuopio,Trabzonspor,2,4,A
+UECL,15/10/2026,16:45,Mjällby AIF,Inter D'Escaldes,2,0,H
+UECL,15/10/2026,16:45,Panathinaikos,Borac Banja Luka,2,1,H
+UECL,15/10/2026,16:45,Riga FC,Kairat Almaty,1,1,D
+UECL,15/10/2026,19:00,SC Freiburg,Jablonec,3,2,H
+UECL,15/10/2026,19:00,SK Brann,Lincoln Red Imps,2,1,H
+UECL,15/10/2026,19:00,Sint-Truidense,Iberia 1999,2,0,H
+UECL,15/10/2026,16:45,Universitatea Craiova,Getafe,1,1,D
+UECL,22/10/2026,19:00,AGF,Egnatia,1,1,D
+UECL,22/10/2026,19:00,AS Monaco,SC Freiburg,3,0,H
+UECL,22/10/2026,19:00,Ajax Amsterdam,Atalanta,2,0,H
+UECL,22/10/2026,19:00,Borac Banja Luka,KuPS Kuopio,2,0,H
+UECL,22/10/2026,19:00,Braga,KAA Gent,2,0,H
+UECL,22/10/2026,19:00,FC Midtjylland,Sint-Truidense,0,1,A
+UECL,22/10/2026,16:45,FC Nordsjælland,CSKA Sofia,2,2,D
+UECL,22/10/2026,19:00,FC Thun,Hajduk Split,0,1,A
+UECL,22/10/2026,16:45,Getafe,FC Lugano,2,5,A
+UECL,22/10/2026,16:45,Iberia 1999,Mjällby AIF,1,1,D
+UECL,22/10/2026,16:45,Inter D'Escaldes,Universitatea Craiova,1,3,A
+UECL,22/10/2026,16:45,Jablonec,Brighton & Hove Albion,0,0,D
+UECL,22/10/2026,14:30,Kairat Almaty,Panathinaikos,1,5,A
+UECL,22/10/2026,16:45,Kauno Zalgiris,SK Brann,1,4,A
+UECL,22/10/2026,19:00,Lincoln Red Imps,FC Twente,1,4,A
+UECL,22/10/2026,16:45,Pafos,Riga FC,1,1,D
+UECL,22/10/2026,16:45,Red Star Belgrade,F.C. København,2,2,D
+UECL,22/10/2026,16:45,Trabzonspor,Heart of Midlothian,2,0,H
+UECL,05/11/2026,17:45,AGF,Braga,0,0,D
+UECL,05/11/2026,20:00,AS Monaco,FC Nordsjælland,2,0,H
+UECL,05/11/2026,17:45,Atalanta,Kairat Almaty,1,1,D
+UECL,05/11/2026,20:00,F.C. København,Iberia 1999,2,1,H
+UECL,05/11/2026,20:00,FC Lugano,Kauno Zalgiris,3,0,H
+UECL,05/11/2026,17:45,FC Midtjylland,Ajax Amsterdam,1,6,A
+UECL,05/11/2026,17:45,FC Thun,Heart of Midlothian,3,1,H
+UECL,05/11/2026,20:00,FC Twente,Pafos,3,1,H
+UECL,05/11/2026,20:00,Getafe,Brighton & Hove Albion,0,1,A
+UECL,05/11/2026,17:45,KuPS Kuopio,KAA Gent,0,0,D
+UECL,05/11/2026,17:45,Lincoln Red Imps,Hajduk Split,1,0,H
+UECL,05/11/2026,17:45,Mjällby AIF,Borac Banja Luka,2,0,H
+UECL,05/11/2026,20:00,Panathinaikos,CSKA Sofia,2,1,H
+UECL,05/11/2026,17:45,Red Star Belgrade,Inter D'Escaldes,2,1,H
+UECL,05/11/2026,20:00,Riga FC,Jablonec,1,1,D
+UECL,05/11/2026,20:00,Sint-Truidense,SK Brann,1,1,D
+UECL,05/11/2026,17:45,Trabzonspor,SC Freiburg,0,1,A
+UECL,05/11/2026,20:00,Universitatea Craiova,Egnatia,2,0,H
+UECL,26/11/2026,17:45,Ajax Amsterdam,FC Thun,4,0,H
+UECL,26/11/2026,20:00,Borac Banja Luka,Atalanta,2,3,A
+UECL,26/11/2026,20:00,Braga,KuPS Kuopio,4,0,H
+UECL,26/11/2026,17:45,Brighton & Hove Albion,Universitatea Craiova,4,0,H
+UECL,26/11/2026,20:00,CSKA Sofia,Trabzonspor,1,2,A
+UECL,26/11/2026,17:45,Egnatia,Lincoln Red Imps,2,1,H
+UECL,26/11/2026,20:00,FC Nordsjælland,Panathinaikos,3,2,H
+UECL,26/11/2026,20:00,Hajduk Split,Sint-Truidense,0,2,A
+UECL,26/11/2026,17:45,Heart of Midlothian,AS Monaco,2,3,A
+UECL,26/11/2026,17:45,Iberia 1999,Getafe,1,0,H
+UECL,26/11/2026,20:00,Inter D'Escaldes,F.C. København,2,0,H
+UECL,26/11/2026,17:45,Jablonec,FC Lugano,2,0,H
+UECL,26/11/2026,20:00,KAA Gent,Red Star Belgrade,1,1,D
+UECL,26/11/2026,15:30,Kairat Almaty,Mjällby AIF,1,0,H
+UECL,26/11/2026,17:45,Kauno Zalgiris,Riga FC,2,0,H
+UECL,26/11/2026,17:45,Pafos,FC Midtjylland,0,2,A
+UECL,26/11/2026,20:00,SC Freiburg,FC Twente,2,1,H
+UECL,26/11/2026,17:45,SK Brann,AGF,1,4,A
+UECL,10/12/2026,20:00,AGF,FC Twente,1,0,H
+UECL,10/12/2026,20:00,Brighton & Hove Albion,AS Monaco,2,2,D
+UECL,10/12/2026,20:00,Egnatia,Kauno Zalgiris,3,1,H
+UECL,10/12/2026,17:45,F.C. København,FC Lugano,1,1,D
+UECL,10/12/2026,20:00,FC Thun,KAA Gent,2,3,A
+UECL,10/12/2026,17:45,Getafe,Inter D'Escaldes,4,1,H
+UECL,10/12/2026,20:00,Hajduk Split,FC Nordsjælland,0,4,A
+UECL,10/12/2026,20:00,Heart of Midlothian,Borac Banja Luka,1,0,H
+UECL,10/12/2026,17:45,Iberia 1999,Red Star Belgrade,0,1,A
+UECL,10/12/2026,15:30,Kairat Almaty,Universitatea Craiova,0,3,A
+UECL,10/12/2026,17:45,KuPS Kuopio,CSKA Sofia,0,1,A
+UECL,10/12/2026,17:45,Lincoln Red Imps,FC Midtjylland,0,4,A
+UECL,10/12/2026,20:00,Mjällby AIF,Pafos,0,1,A
+UECL,10/12/2026,17:45,Riga FC,Atalanta,1,6,A
+UECL,10/12/2026,17:45,SC Freiburg,Panathinaikos,2,1,H
+UECL,10/12/2026,17:45,SK Brann,Braga,1,0,H
+UECL,10/12/2026,20:00,Sint-Truidense,Ajax Amsterdam,2,0,H
+UECL,10/12/2026,17:45,Trabzonspor,Jablonec,2,0,H

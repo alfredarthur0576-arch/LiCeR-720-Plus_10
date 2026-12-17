@@ -4,7 +4,7 @@ import sys
 from collections import OrderedDict
 
 APP_NAME = "LiCeR-720+"
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -130,14 +130,44 @@ LEAGUES = OrderedDict([
     ("B1", "Belgian Pro League"),
     ("P1", "Portuguese Primeira Liga"),
     ("N1", "Dutch Eredivisie"),
+    ("G1", "Super League Greece"),
+    ("DNK", "Danish Superliga"),
+    ("SWZ", "Swiss Super League"),
     ("CL", "UEFA Champions League"),
+    ("UEL", "UEFA Europa League"),
+    ("UECL", "UEFA Conference League"),
+    ("E1", "Championship (England)"),
+    ("E2", "League One (England)"),
+    ("E3", "League Two (England)"),
+    ("SP2", "La Liga 2"),
+    ("I2", "Serie B"),
+    ("D2", "2. Bundesliga"),
+    ("F2", "Ligue 2"),
+    ("SC1", "Scottish Championship"),
+    ("SC2", "Scottish League One"),
+    ("SC3", "Scottish League Two"),
+    # NOTE: football-data's P2.csv serves Spain's SP2 file (Div=SP2) - not
+    # Portugal's second tier - so there is deliberately no P2 division.
+    ("LC", "EFL Cup"),
+    ("FAC", "FA Cup"),
+    ("CR", "Copa del Rey"),
+    ("CI", "Coppa Italia"),
+    ("DFB", "DFB-Pokal"),
+    ("CF", "Coupe de France"),
 ])
 TOP5 = ["E0", "SP1", "I1", "D1", "F1"]
 
 # Competitions that are a cup / tournament rather than a normal home-and-away
 # league. The Dashboard labels their standings table differently since a
 # straight points table means less in a group-plus-knockout format.
-CUPS = {"CL"}
+# UEL/UECL/LC/FAC/CR/CI/DFB/CF results come from ESPN backfill CSVs (no
+# football-data.co.uk file exists for them); see tools/fetch_espn_competitions.py.
+CUPS = {"CL", "UEL", "UECL", "LC", "FAC", "CR", "CI", "DFB", "CF"}
+
+# Divisions with no football-data.co.uk results file: refresh_results skips
+# the download for these (fixtures still refresh via ESPN) instead of
+# logging a 404 per league every run.
+ESPN_ONLY_DIVS = {"UEL", "UECL", "LC", "FAC", "CR", "CI", "DFB", "CF"}
 
 # File the app itself writes to (not something you create by hand) when a
 # live match result comes in through the Live Scores feature. It uses the
@@ -196,6 +226,13 @@ DIV_FLAG = {
     "E0": "gb-eng", "SP1": "es", "I1": "it", "D1": "de", "F1": "fr",
     "SC0": "gb-sct", "T1": "tr", "B1": "be", "P1": "pt", "N1": "nl",
     "G1": "gr", "DNK": "dk", "SWZ": "ch",
+    # lower tiers reuse the parent country's flag
+    "E1": "gb-eng", "E2": "gb-eng", "E3": "gb-eng", "SP2": "es", "I2": "it",
+    "D2": "de", "F2": "fr", "SC1": "gb-sct", "SC2": "gb-sct", "SC3": "gb-sct",
+    "P2": "pt",
+    # domestic cups reuse the host country's flag (UEFA cups: none -> initials)
+    "LC": "gb-eng", "FAC": "gb-eng", "CR": "es", "CI": "it", "DFB": "de",
+    "CF": "fr",
 }
 FLAGS_DIR = os.path.join(CRESTS_DIR, "flags")
 

@@ -26,6 +26,10 @@ IMG = "https://media.api-sports.io/football/teams/{id}.png"
 API_LEAGUES = {
     "E0": 39, "SP1": 140, "I1": 135, "D1": 78, "F1": 61, "SC0": 179,
     "T1": 203, "B1": 144, "P1": 94, "N1": 88, "CL": 2,
+    # v1.2 tiers (ids are a first pass; the name-search pass catches the rest)
+    "E1": 40, "E2": 41, "E3": 42, "SP2": 141, "I2": 136, "D2": 79,
+    "F2": 62, "SC1": 180, "SC2": 181, "SC3": 182, "G1": 197,
+    "UEL": 3, "UECL": 4,
 }
 SEASONS = (2024, 2023)  # free plan serves these; badges are season-stable
 

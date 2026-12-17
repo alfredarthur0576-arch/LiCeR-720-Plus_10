@@ -27,6 +27,14 @@ ESPN_SLUGS = {
     "E0": "eng.1", "SP1": "esp.1", "I1": "ita.1", "D1": "ger.1",
     "F1": "fra.1", "SC0": "sco.1", "T1": "tur.1", "B1": "bel.1",
     "P1": "por.1", "N1": "ned.1", "CL": "uefa.champions",
+    # v1.2 additions (verified live slugs)
+    "UEL": "uefa.europa", "UECL": "uefa.europa.conf",
+    "LC": "eng.league_cup", "FAC": "eng.fa",
+    "CR": "esp.copa_del_rey", "CI": "ita.coppa_italia",
+    "DFB": "ger.dfb_pokal", "CF": "fra.coupe_de_france",
+    "E1": "eng.2", "E2": "eng.3", "E3": "eng.4",
+    "SP2": "esp.2", "I2": "ita.2", "D2": "ger.2", "F2": "fra.2",
+    "SC1": "sco.2", "G1": "gre.1",
 }
 
 FIELDS = ["Div", "Date", "Time", "HomeTeam", "AwayTeam", "FTHG", "FTAG",

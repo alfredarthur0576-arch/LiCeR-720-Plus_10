@@ -1,0 +1,26 @@
+Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR
+CI,31/10/2023,20:00,Bologna,Hellas Verona,2,0,H
+CI,31/10/2023,14:00,Cremonese,Cittadella,2,1,H
+CI,31/10/2023,17:00,Salernitana,Sampdoria,4,0,H
+CI,01/11/2023,14:00,Genoa,Reggiana,2,1,H
+CI,01/11/2023,17:00,Lecce,Parma,2,4,A
+CI,01/11/2023,20:00,Udinese,Cagliari,1,2,A
+CI,02/11/2023,17:00,Sassuolo,Spezia,0,0,D
+CI,02/11/2023,20:00,Torino,Frosinone,1,2,A
+CI,05/12/2023,20:00,Lazio,Genoa,1,0,H
+CI,06/12/2023,20:00,Fiorentina,Parma,2,2,D
+CI,19/12/2023,20:00,Napoli,Frosinone,0,4,A
+CI,20/12/2023,20:00,Internazionale,Bologna,1,2,A
+CI,02/01/2024,20:00,AC Milan,Cagliari,4,1,H
+CI,03/01/2024,20:00,AS Roma,Cremonese,2,1,H
+CI,03/01/2024,17:00,Atalanta,Sassuolo,3,1,H
+CI,04/01/2024,20:00,Juventus,Salernitana,6,1,H
+CI,09/01/2024,20:00,Fiorentina,Bologna,0,0,D
+CI,10/01/2024,20:00,AC Milan,Atalanta,1,2,A
+CI,10/01/2024,17:00,Lazio,AS Roma,1,0,H
+CI,11/01/2024,20:00,Juventus,Frosinone,4,0,H
+CI,02/04/2024,19:00,Juventus,Lazio,2,0,H
+CI,03/04/2024,19:00,Fiorentina,Atalanta,1,0,H
+CI,23/04/2024,19:00,Lazio,Juventus,2,1,H
+CI,24/04/2024,19:00,Atalanta,Fiorentina,4,1,H
+CI,15/05/2024,19:00,Atalanta,Juventus,0,1,A

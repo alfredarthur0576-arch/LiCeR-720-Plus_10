@@ -67,9 +67,15 @@ def _season_code(state):
 def refresh_results(state, progress=lambda m: None):
     """Download the current season's result CSV for every loaded division.
     Returns {div: (rows, ok, message)}."""
+    from .config import ESPN_ONLY_DIVS
     code = _season_code(state)
     divs = [d for d in state.leagues()] or list(LEAGUES)
+    espn_only = [d for d in divs if d in ESPN_ONLY_DIVS]
+    divs = [d for d in divs if d not in ESPN_ONLY_DIVS]
     out = {}
+    for d in espn_only:
+        progress(f"Results: {d} kept from ESPN backfill (no football-data.co.uk file).")
+        out[d] = (0, True, "espn-backfill")
     for div in divs:
         url = f"{RESULTS_BASE}/{code}/{div}.csv"
         path = os.path.join(state.data_dir, f"{div}_{code[:2]}{code[2:]}.csv")
