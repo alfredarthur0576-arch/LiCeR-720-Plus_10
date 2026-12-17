@@ -4,7 +4,7 @@ import sys
 from collections import OrderedDict
 
 APP_NAME = "LiCeR-720+"
-VERSION = "1.0"
+VERSION = "1.1.0"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -60,6 +60,7 @@ def ensure_user_data():
                         except OSError:
                             pass
     os.makedirs(os.path.join(USER_DATA_DIR, "Logs"), exist_ok=True)
+    os.makedirs(os.path.join(USER_DATA_DIR, "updates"), exist_ok=True)
     # First-run .env (keys only; the installer also seeds it). Never overwrite.
     _env_dst = os.path.join(USER_DATA_DIR, ".env")
     _env_src = os.path.join(RESOURCE_DIR, ".env.example")
@@ -113,6 +114,7 @@ SECURITY_PATH = os.path.join(USER_DATA_DIR, "licer_security.json")
 SETTINGS_PATH = os.path.join(USER_DATA_DIR, "licer_settings.json")
 BACKTEST_CACHE = os.path.join(USER_DATA_DIR, "backtest_cache.json")
 ERROR_LOG_PATH = os.path.join(USER_DATA_DIR, "licer_error.log")
+UPDATES_DIR = os.path.join(USER_DATA_DIR, "updates")
 
 # football-data.co.uk division code -> display name.
 # Top five first. Drop a CSV for any of the others into the data folder

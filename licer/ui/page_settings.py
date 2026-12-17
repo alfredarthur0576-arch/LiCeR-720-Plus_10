@@ -234,6 +234,34 @@ class SettingsPage(QWidget):
         lay.addLayout(r)
         self.lay.addWidget(f)
 
+        # ---- v1.1.1: updates ------------------------------------------------
+        f, lay = card("Updates")
+        upd_note = QLabel("LiCeR-720+ checks GitHub Releases for a newer version "
+                          "once a day at startup (Settings -> this button checks "
+                          "any time). Updates download, verify their checksum and "
+                          "install in place - your data and keys are never touched. "
+                          "No more downloading setup files by hand.")
+        upd_note.setObjectName("muted")
+        upd_note.setWordWrap(True)
+        lay.addWidget(upd_note)
+        upd_row = QHBoxLayout()
+        self.update_btn = QPushButton("Check for updates")
+        self.update_btn.setObjectName("primary")
+        self.update_btn.clicked.connect(self._start_update_check)
+        upd_row.addWidget(self.update_btn)
+        self.auto_update_box = QCheckBox("Check automatically at startup (daily)")
+        self.auto_update_box.setChecked(bool(state.settings.get("check_updates_on_start", True)))
+        self.auto_update_box.toggled.connect(
+            lambda v: state.set_setting("check_updates_on_start", bool(v)))
+        upd_row.addWidget(self.auto_update_box)
+        upd_row.addStretch(1)
+        lay.addLayout(upd_row)
+        self.update_status = QLabel(f"Current version: {VERSION}")
+        self.update_status.setObjectName("muted")
+        self.update_status.setWordWrap(True)
+        lay.addWidget(self.update_status)
+        self.lay.addWidget(f)
+
         about = QLabel(f"{APP_NAME}  v{VERSION}  |  A football analysis and record-keeping tool. "
                        "Predictions are statistical estimates, not guarantees.")
         about.setObjectName("muted")
@@ -291,6 +319,62 @@ class SettingsPage(QWidget):
         self.refresh_status.setText(
             f"Crests: {got} new, {already} already present, {len(missing)} missing "
             f"(names listed in crests\\coverage_report.txt).")
+
+    def _start_update_check(self):
+        if self._worker and self._worker.isRunning():
+            return
+        def job(_emit):
+            from .. import updater
+            from datetime import datetime
+            info = updater.check_for_update()
+            self.state.set_setting("last_update_check",
+                                   datetime.now().isoformat(timespec="seconds"))
+            return info
+        self.update_btn.setEnabled(False)
+        self.update_status.setText("Checking for updates...")
+        self._worker = _Worker(job)
+        self._worker.done.connect(self._update_check_done)
+        self._worker.failed.connect(
+            lambda m: (self.update_status.setText(f"Update check failed: {m}"),
+                       self.update_btn.setEnabled(True)))
+        self._worker.finished.connect(lambda: self.update_btn.setEnabled(True))
+        self._worker.start()
+
+    def _update_check_done(self, info):
+        if not info:
+            self.update_status.setText(
+                f"You're up to date (v{VERSION} is the latest).")
+            return
+        from PySide6.QtWidgets import QApplication, QMessageBox
+        from .. import updater
+        ans = QMessageBox.question(
+            self, "Update available",
+            f"LiCeR-720+ {info['version']} is available.\n\n"
+            f"{(info.get('notes') or '')[:500]}\n\nDownload and install now?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+        if ans != QMessageBox.Yes:
+            self.update_status.setText(f"Update {info['version']} available - install any time from here.")
+            return
+        self.update_status.setText("Downloading update (checksum verified)...")
+        def job(emit):
+            path = updater.download_update(
+                info, progress=lambda d, t: emit(
+                    f"Downloading... {d // (1024*1024)} MB" + (f" / {t // (1024*1024)} MB" if t else "")))
+            updater.install_update(path)
+            return path
+        self._worker = _Worker(job)
+        self._worker.progress.connect(lambda m: self.update_status.setText(m))
+        self._worker.done.connect(self._update_installed)
+        self._worker.failed.connect(
+            lambda m: self.update_status.setText(f"Update failed: {m}"))
+        self._worker.start()
+
+    def _update_installed(self, _path):
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication
+        self.update_status.setText(
+            "Installer launched - click Yes if asked, then LiCeR-720+ restarts itself.")
+        QTimer.singleShot(1500, QApplication.instance().quit)
 
     def _open(self, path):
         os.makedirs(path, exist_ok=True)

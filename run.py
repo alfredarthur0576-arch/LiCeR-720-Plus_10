@@ -38,6 +38,19 @@ def _install_error_log():
 
 
 def main():
+    if "--check-update" in sys.argv:
+        _install_error_log()
+        from licer import updater
+        try:
+            info = updater.check_for_update(timeout=30)
+        except updater.UpdateError as exc:
+            print(f"UPDATE CHECK FAILED: {exc}")
+            return 2
+        if info:
+            print(f"UPDATE AVAILABLE {info['version']}: {info['download_url']}")
+            return 1
+        print(f"UP TO DATE (v{updater.VERSION})")
+        return 0
     selftest = "--selftest" in sys.argv
     if selftest:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")

@@ -1,13 +1,13 @@
 """Main window."""
 import time
 
-from PySide6.QtCore import QEvent, QObject, QThread, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QThread, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame,
                                QHBoxLayout, QLabel, QMainWindow, QMessageBox,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
-from ..config import APP_NAME
+from ..config import APP_NAME, VERSION
 from ..live import LiveMonitor
 from .login import LoginDialog
 from .page_analysis import AnalysisPage
@@ -51,6 +51,37 @@ class _LivePollThread(QThread):
             self.monitor.poll()
         except Exception:
             pass
+
+
+class _UpdateCheckThread(QThread):
+    checked = Signal(object)
+    failed = Signal(str)
+
+    def run(self):
+        try:
+            from .. import updater
+            self.checked.emit(updater.check_for_update())
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+
+class _UpdateDownloadThread(QThread):
+    progress = Signal(int, int)
+    done = Signal(str)
+    failed = Signal(str)
+
+    def __init__(self, info):
+        super().__init__()
+        self.info = info
+
+    def run(self):
+        try:
+            from .. import updater
+            path = updater.download_update(
+                self.info, progress=lambda d, t: self.progress.emit(d, t))
+            self.done.emit(path)
+        except Exception as exc:
+            self.failed.emit(str(exc))
 
 
 class MainWindow(QMainWindow):
@@ -158,6 +189,78 @@ class MainWindow(QMainWindow):
 
         self._update_theme_btn()
         self.go(0)
+
+        # Auto-update check (v1.1.1): at most once a day, a few seconds after
+        # startup so it never delays the window. Fail-soft: offline just
+        # means no prompt today.
+        self._update_thread = None
+        self._dl_thread = None
+        QTimer.singleShot(6000, self._maybe_check_update)
+
+    def _maybe_check_update(self):
+        if not self.state.settings.get("check_updates_on_start", True):
+            return
+        last = self.state.settings.get("last_update_check") or ""
+        try:
+            from datetime import datetime, timedelta
+            if last and datetime.now() - datetime.fromisoformat(last) < timedelta(hours=24):
+                return
+            self.state.set_setting("last_update_check",
+                                   datetime.now().isoformat(timespec="seconds"))
+        except Exception:
+            pass
+        self._update_thread = _UpdateCheckThread(self)
+        self._update_thread.checked.connect(self._update_available)
+        self._update_thread.failed.connect(lambda _m: None)  # silent on startup
+        self._update_thread.start()
+
+    def _update_available(self, info):
+        if not info:
+            return
+        notes = (info.get("notes") or "")[:600]
+        ans = QMessageBox.question(
+            self, APP_NAME + " update available",
+            f"LiCeR-720+ {info['version']} is available (you have {VERSION}).\n\n"
+            f"{notes}\n\nInstall it now? Your data, passkey and keys stay "
+            f"exactly as they are.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+        if ans == QMessageBox.Yes:
+            self._offer_install(info)
+
+    def _offer_install(self, info):
+        from PySide6.QtWidgets import QProgressDialog
+        from .. import updater
+        dlg = QProgressDialog("Downloading update...", "Cancel", 0, 0, self)
+        dlg.setWindowTitle(APP_NAME + " update")
+        dlg.setModal(True)
+        dlg.show()
+
+        def on_prog(done, total):
+            dlg.setMaximum(total if total else 0)
+            dlg.setValue(done)
+
+        def on_done(path):
+            dlg.close()
+            try:
+                updater.install_update(path)
+                QMessageBox.information(
+                    self, APP_NAME,
+                    "The installer is running - click Yes if asked, then "
+                    "LiCeR-720+ will restart itself once the update is in.")
+                QTimer.singleShot(1200, self.app.quit)
+            except Exception as exc:
+                QMessageBox.warning(self, APP_NAME, f"Update install failed:\n{exc}")
+
+        def on_fail(msg):
+            dlg.close()
+            QMessageBox.warning(self, APP_NAME, f"Update download failed:\n{msg}")
+
+        self._dl_thread = _UpdateDownloadThread(info, self)
+        self._dl_thread.progress.connect(on_prog)
+        self._dl_thread.done.connect(on_done)
+        self._dl_thread.failed.connect(on_fail)
+        dlg.canceled.connect(lambda: self._dl_thread.requestInterruption())
+        self._dl_thread.start()
 
     # ------------------------------------------------------------------
     def go(self, index):

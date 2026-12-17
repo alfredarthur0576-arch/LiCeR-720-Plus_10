@@ -33,6 +33,7 @@ UninstallDisplayIcon={app}\LiCeR-720-Plus.exe
 VersionInfoVersion=1.1.0
 VersionInfoDescription=LiCeR-720+ self-contained desktop installer
 AppComments=Football analysis and record-keeping. Bundled PySide6 runtime, no Python install required.
+CloseApplications=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
