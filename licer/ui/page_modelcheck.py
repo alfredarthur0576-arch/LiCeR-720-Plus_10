@@ -2,7 +2,9 @@
 import json
 import os
 
-from PySide6.QtCore import Qt
+from datetime import timedelta
+
+from PySide6.QtCore import QThread, Qt, Signal
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea, QVBoxLayout, QWidget)
 
@@ -10,6 +12,46 @@ from ..backtest import plain_english, run_backtest
 from ..config import BACKTEST_CACHE
 from . import theme
 from .widgets import card, cell, make_table
+
+
+class _TuneThread(QThread):
+    """Grid-searches model parameters on recent data (hold-out kept aside),
+    exactly like tools/tune.py but without blocking the window."""
+    done = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, state):
+        super().__init__()
+        self.state = state
+
+    def run(self):
+        try:
+            import itertools
+            from ..backtest import collect, score
+            s = self.state
+            if not s.played:
+                raise ValueError("No data loaded.")
+            end = max(m.date for m in s.played)
+            hold_start = end - timedelta(days=182)
+            tune_start = hold_start - timedelta(days=548)
+            base = dict(s.model_params())
+            best = None
+            for hl, k, rho in itertools.product((200, 300, 450, 700), (3, 6, 10),
+                                                (-0.05, -0.1, -0.15)):
+                params = dict(base, half_life=float(hl), prior_k=float(k), rho=float(rho), iters=40)
+                sc = score(collect(s.by_div, tune_start, hold_start, params, 14, False))
+                ll = sc["x12"]["model_logloss"] + sc["ou25"]["model_logloss"]
+                if best is None or ll < best[0]:
+                    best = (ll, params)
+            chosen = dict(best[1], iters=60)
+            hold = score(collect(s.by_div, hold_start, None, chosen, 14, False))
+            cur = score(collect(s.by_div, hold_start, None, base, 14, False))
+            self.done.emit({"best": chosen, "best_ll": best[0],
+                            "holdout_new": hold["x12"]["model_logloss"],
+                            "holdout_cur": cur["x12"]["model_logloss"],
+                            "matches": hold["matches"]})
+        except Exception as exc:
+            self.failed.emit(str(exc))
 
 
 class ModelCheckPage(QWidget):
@@ -195,4 +237,81 @@ class ModelCheckPage(QWidget):
             hint.setWordWrap(True)
             lay.addWidget(hint)
             self.lay.addWidget(f)
+
+        # ---- v1.1: re-tune (explicit apply only - never silent) ----------
+        f, lay = card("Re-tune model parameters")
+        cur = self.state.model_params()
+        applied = self.state.settings.get("params_applied_at")
+        cur_lab = QLabel(f"Active params: half-life {cur.get('half_life')}, prior_k "
+                         f"{cur.get('prior_k')}, rho {cur.get('rho')} (hash {self.state.params_hash()})"
+                         + (f" - applied {applied}" if applied else " - shipped defaults"))
+        cur_lab.setObjectName("muted")
+        cur_lab.setWordWrap(True)
+        lay.addWidget(cur_lab)
+        tune_row = QHBoxLayout()
+        self.tune_btn = QPushButton("Re-tune on current data")
+        self.tune_btn.clicked.connect(self._start_tune)
+        tune_row.addWidget(self.tune_btn)
+        self.tune_apply_btn = QPushButton("Apply tuned parameters")
+        self.tune_apply_btn.setEnabled(False)
+        self.tune_apply_btn.clicked.connect(self._apply_tune)
+        tune_row.addWidget(self.tune_apply_btn)
+        self.tune_reset_btn = QPushButton("Reset to shipped defaults")
+        self.tune_reset_btn.clicked.connect(self._reset_tune)
+        tune_row.addWidget(self.tune_reset_btn)
+        tune_row.addStretch(1)
+        lay.addLayout(tune_row)
+        self.tune_status = QLabel("Re-tuning searches memory/prior/low-score settings on the "
+                                  "last ~18 months (last 6 months held out untouched) and "
+                                  "shows the winner. Nothing changes until you press Apply - "
+                                  "tracked predictions keep the parameters they were made with.")
+        self.tune_status.setObjectName("muted")
+        self.tune_status.setWordWrap(True)
+        lay.addWidget(self.tune_status)
+        self._tune_result = None
+        self._tune_thread = None
+        self.lay.addWidget(f)
         self.lay.addStretch(1)
+
+    # ------------------------------------------------------------------
+    def _start_tune(self):
+        if self._tune_thread and self._tune_thread.isRunning():
+            return
+        self.tune_btn.setEnabled(False)
+        self.tune_status.setText("Tuning... this replays the model over the search window (can take a few minutes).")
+        self._tune_thread = _TuneThread(self.state)
+        self._tune_thread.done.connect(self._tune_done)
+        self._tune_thread.failed.connect(
+            lambda m: (self.tune_status.setText(f"Tune failed: {m}"),
+                       self.tune_btn.setEnabled(True)))
+        self._tune_thread.finished.connect(lambda: self.tune_btn.setEnabled(True))
+        self._tune_thread.start()
+
+    def _tune_done(self, res):
+        self._tune_result = res["best"]
+        b = res["best"]
+        self.tune_status.setText(
+            f"Best found: half-life {b['half_life']:.0f}, prior_k {b['prior_k']:.0f}, "
+            f"rho {b['rho']}. Hold-out ({res['matches']} matches) 1X2 log loss: "
+            f"tuned {res['holdout_new']:.4f} vs current {res['holdout_cur']:.4f} "
+            f"(lower is better). Press Apply to use them from now on.")
+        self.tune_apply_btn.setEnabled(True)
+
+    def _apply_tune(self):
+        if not self._tune_result:
+            return
+        from datetime import datetime
+        self.state.set_setting("model_params", self._tune_result)
+        self.state.set_setting("params_applied_at",
+                               datetime.now().isoformat(timespec="seconds"))
+        self.state._models.clear()
+        self.tune_status.setText("Applied. New predictions use the tuned parameters; "
+                                 "tracked snapshots keep their original hash.")
+        self.load_cached()
+
+    def _reset_tune(self):
+        self.state.set_setting("model_params", {})
+        self.state.set_setting("params_applied_at", "")
+        self.state._models.clear()
+        self.tune_status.setText("Reset to shipped defaults.")
+        self.load_cached()

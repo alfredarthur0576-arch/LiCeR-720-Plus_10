@@ -14,13 +14,14 @@ from .page_analysis import AnalysisPage
 from .page_dashboard import DashboardPage
 from .page_history import HistoryPage
 from .page_modelcheck import ModelCheckPage
+from .page_performance import PerformancePage
 from .page_predictions import PredictionsPage
 from .page_settings import SettingsPage
 from .picker import MatchPicker
-from .widgets import logo_label, logo_pixmap
+from .widgets import logo_label, logo_pixmap, register_team_divs
 from . import theme
 
-NAV = ["Dashboard", "Predictions", "Analysis", "History", "Model Check", "Settings"]
+NAV = ["Dashboard", "Predictions", "Analysis", "History", "Model Check", "Performance", "Settings"]
 
 
 class ActivityFilter(QObject):
@@ -125,8 +126,10 @@ class MainWindow(QMainWindow):
         self.ana = AnalysisPage(state)
         self.hist = HistoryPage(state)
         self.model_page = ModelCheckPage(state)
+        self.perf = PerformancePage(state)
         self.sett = SettingsPage(state, self._after_reload, self.live_monitor)
-        for p in (self.dash, self.pred, self.ana, self.hist, self.model_page, self.sett):
+        register_team_divs(state)  # crest flag fallback lookup (v1.1)
+        for p in (self.dash, self.pred, self.ana, self.hist, self.model_page, self.perf, self.sett):
             self.stack.addWidget(p)
         right.addWidget(self.stack, 1)
         outer.addLayout(right, 1)
@@ -137,6 +140,7 @@ class MainWindow(QMainWindow):
         self.dash.openFixture.connect(self._open_fixture)
         self.dash.openMatch.connect(self._open_match)
         self.pred.historyChanged.connect(self.hist.refresh)
+        self.pred.historyChanged.connect(self.perf.refresh)
 
         # idle lock
         self._filter = ActivityFilter(self._touch)
@@ -162,6 +166,8 @@ class MainWindow(QMainWindow):
         self.picker.setVisible(index in (1, 2))
         if index == 3:
             self.hist.refresh()
+        if index == 5:
+            self.perf.refresh()
 
     def run_analysis(self):
         div, home, away, match_date = self.picker.selection()
@@ -212,7 +218,9 @@ class MainWindow(QMainWindow):
 
     def _after_reload(self):
         self.picker.refresh_leagues()
+        register_team_divs(self.state)
         self.dash.refresh()
+        self.perf.refresh()
 
     # ------------------------------------------------------------------
     def _touch(self):
@@ -250,7 +258,10 @@ class MainWindow(QMainWindow):
     def _maybe_poll_live(self):
         if self._live_thread is not None and self._live_thread.isRunning():
             return   # a previous check is still waiting on the network - skip this tick
-        if not self.state.settings.get("live_enabled") or not (self.state.settings.get("live_api_key") or "").strip():
+        if not self.state.settings.get("live_enabled"):
+            return
+        from ..live import stored_key as _live_key
+        if not _live_key(self.state.settings):
             return
         interval = max(1, int(self.state.settings.get("live_poll_minutes", 3))) * 60
         if time.time() - self._last_live_poll < interval:

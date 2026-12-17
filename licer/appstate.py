@@ -91,9 +91,24 @@ class AppState:
         return [f for f in self.fixtures if (div is None or f.div == div)]
 
     # -- model ---------------------------------------------------------
+    def model_params(self):
+        """Active model parameters: the settings override (set by an explicit
+        Re-tune -> Apply) or the shipped defaults in config.MODEL_PARAMS."""
+        over = self.settings.get("model_params")
+        if isinstance(over, dict) and over:
+            merged = dict(MODEL_PARAMS)
+            merged.update(over)
+            return merged
+        return dict(MODEL_PARAMS)
+
+    def params_hash(self):
+        import hashlib, json
+        blob = json.dumps(self.model_params(), sort_keys=True)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
+
     def model(self, div):
         if div not in self._models:
-            self._models[div] = LeagueModel(self.by_div[div], self.asof, MODEL_PARAMS)
+            self._models[div] = LeagueModel(self.by_div[div], self.asof, self.model_params())
         return self._models[div]
 
     def predict(self, div, home, away):

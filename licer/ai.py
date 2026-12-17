@@ -144,7 +144,18 @@ def _explain_http_error(exc):
                 "busy. Wait a minute and press Retry.")
     return f"OpenRouter request failed (HTTP {code}). {detail}".strip()
 
-def _post_once(model, messages, api_key, web=False, temperature=0.3, timeout=AI_TIMEOUT):
+def _context_digest(ctx):
+    """Stable fingerprint of everything a prediction/commentary was based on.
+
+    Same fixture + same data = same digest = same cache key = the pinned
+    answer is served again. New results change the context, hence the digest,
+    hence a legitimately new prediction (labelled with its data-as-of)."""
+    import hashlib
+    blob = json.dumps(ctx, sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:24]
+
+
+def _post_once(model, messages, api_key, web=False, temperature=0.0, timeout=AI_TIMEOUT):
     body = {
         "model": model,
         "messages": messages,
@@ -502,6 +513,105 @@ def build_batch_messages(context, web=False):
     ]
 
 
+PREDICT_SYSTEM = """You are the AI predictor inside LiCeR-720+, a football statistics app.
+
+A separate statistical model has already calculated its own probabilities for
+this match; they are included in the context under \"prediction\" purely for
+comparison. Your job is to make YOUR OWN independent prediction from the
+evidence given: league table positions, each team's last-10 profile, recent
+results and head-to-head. You may agree or disagree with the statistical
+model - disagreement with reasons is valuable, blind copying is not.
+
+You have no live data, no access to current news, and no way to check
+anything. That matters for injuries, suspensions and fixtures: if you are not
+certain about one, say so in \"risks\" and mark it unverified. Never present a
+guess as a fact.
+
+Reply with one JSON object and nothing else. No preamble, no code fences.
+Probabilities must be numbers between 0 and 1 that sum to 1.0.
+
+{
+  "p_home": 0.00,
+  "p_draw": 0.00,
+  "p_away": 0.00,
+  "pick": "1" or "X" or "2",
+  "confidence": "low" | "medium" | "high",
+  "top_scoreline": "2-1",
+  "over25": true or false,
+  "verdict": "2-3 sentences: your prediction and why.",
+  "key_points": [
+    {"text": "one observation, 10-25 words", "verified": true}
+  ],
+  "risks": [
+    {"text": "a blind spot or reason your pick could be wrong, 10-25 words", "verified": false}
+  ]
+}"""
+
+
+def build_predict_messages(context, web=False):
+    note = ("Web search was available for this request, so context may be "
+            "sourced from current pages - but still say so plainly if unsure."
+            if web else
+            "Web search is OFF. You have no live data. Base the prediction only "
+            "on the statistics given; anything from memory is unverified.")
+    return [
+        {"role": "system", "content": PREDICT_SYSTEM},
+        {"role": "user", "content":
+            f"{note}\n\nStatistics for the match:\n\n"
+            f"{json.dumps(context, indent=1, ensure_ascii=False)}"},
+    ]
+
+
+def _normalise_prediction(parsed, raw, model_used, home, away, pred):
+    """Coerce the AI's prediction into a safe, renderable, trackable shape.
+
+    Probabilities are clamped to [0.02, 0.95] and renormalised; a missing or
+    malformed probability set falls back to the statistical model's numbers
+    (flagged via structured=False) so the panel always has something sane -
+    and the tracker can tell a real AI pick from a borrowed one."""
+    mp = {}
+    for src_k, dst_k in (("p_home", "p_home"), ("p_draw", "p_draw"), ("p_away", "p_away")):
+        try:
+            mp[dst_k] = float((parsed or {}).get(src_k))
+        except (TypeError, ValueError, AttributeError):
+            mp[dst_k] = None
+    structured = all(v is not None and 0.0 < v < 1.0 for v in mp.values())
+    if not structured and isinstance(pred, dict):
+        mp = {"p_home": pred.get("p_home"), "p_draw": pred.get("p_draw"),
+              "p_away": pred.get("p_away")}
+    for k in mp:
+        try:
+            mp[k] = min(0.95, max(0.02, float(mp[k] or 0.0)))
+        except (TypeError, ValueError):
+            mp[k] = 0.02
+    total = sum(mp.values()) or 1.0
+    mp = {k: v / total for k, v in mp.items()}
+    pick = str((parsed or {}).get("pick") or "").strip()
+    if pick not in ("1", "X", "2"):
+        pick = max(mp, key=mp.get).replace("p_home", "1").replace("p_draw", "X").replace("p_away", "2")
+    conf = str((parsed or {}).get("confidence") or "").strip().lower()
+    payload = {
+        "p_home": mp["p_home"], "p_draw": mp["p_draw"], "p_away": mp["p_away"],
+        "pick": pick,
+        "confidence": conf if conf in ("low", "medium", "high") else "",
+        "top_scoreline": str((parsed or {}).get("top_scoreline") or "").strip()[:12],
+        "over25": bool((parsed or {}).get("over25")) if isinstance(parsed, dict) else False,
+        "verdict": str((parsed or {}).get("verdict") or "").strip()[:900]
+                   or (raw or "").strip()[:900] or "(the model returned no summary)",
+        "points": _as_list((parsed or {}).get("key_points")) if isinstance(parsed, dict) else [],
+        "risks": _as_list((parsed or {}).get("risks")) if isinstance(parsed, dict) else [],
+        "context": [],
+        "model_p_home": (pred or {}).get("p_home"),
+        "model_p_draw": (pred or {}).get("p_draw"),
+        "model_p_away": (pred or {}).get("p_away"),
+        "structured": structured,
+        "model": model_used,
+        "match": f"{home} v {away}",
+        "at": datetime.now().isoformat(timespec="seconds"),
+    }
+    return payload
+
+
 def build_messages(context, web=False):
     note = ("Web search was available for this request, so context entries may be "
             "sourced from current pages - but still say so plainly if unsure."
@@ -632,8 +742,15 @@ class AIService:
         return payload, False
 
     def analyse(self, div, home, away, match_date, pred, force=False):
-        """Return (payload_dict, from_cache_bool). Raises AIError on failure."""
-        key = self.cache.key(div, home, away, match_date, self.model())
+        """Return (payload_dict, from_cache_bool). Raises AIError on failure.
+
+        The cache key now includes a digest of the full context (table,
+        profiles, form, prediction): asking again on unchanged data returns
+        the pinned answer; new data produces a new digest and a new answer."""
+        ctx = self.state.ai_context(div, home, away, match_date, pred)
+        digest = _context_digest(ctx)
+        key = self.cache.key(div, home, away, match_date,
+                             f"{self.model()}|{digest}")
         if not force:
             hit = self.cache.get(key)
             if hit is not None:
@@ -644,11 +761,46 @@ class AIService:
             raise AIError(block)
 
         api_key = stored_key(self.settings)
-        ctx = self.state.ai_context(div, home, away, match_date, pred)
         parsed, raw, used = chat_json(self.model(), build_messages(ctx, self.web()),
                                       api_key, fallback=self.fallback(), web=self.web())
         self._bump_used()
         payload = _normalise(parsed, raw, used, home, away)
+        payload["_model_used"] = used
+        payload["_digest"] = digest
+        self.cache.put(key, payload)
+        return payload, False
+
+    def predict(self, div, home, away, match_date, pred, force=False):
+        """AI makes its OWN prediction for one match (v1.1).
+
+        Returns (payload, from_cache). Payload carries p_home/p_draw/p_away
+        (normalised, clamped), pick (1/X/2), confidence, top_scoreline,
+        verdict/key_points/risks/context, plus _model_used/_digest and the
+        statistical model's probabilities under model_* for comparison.
+        The answer is pinned by context digest exactly like analyse(), and
+        desktop callers persist it via History.save_ai_prediction() so the
+        pick can be tracked and scored against the statistical model."""
+        ctx = self.state.ai_context(div, home, away, match_date, pred)
+        digest = _context_digest(ctx)
+        key = self.cache.key(div, home, away, match_date,
+                             f"predict|{self.model()}|{digest}")
+        if not force:
+            hit = self.cache.get(key)
+            if hit is not None:
+                return hit, True
+
+        block = self.budget_block()
+        if block:
+            raise AIError(block)
+
+        api_key = stored_key(self.settings)
+        parsed, raw, used = chat_json(
+            self.model(), build_predict_messages(ctx, self.web()),
+            api_key, fallback=self.fallback(), web=self.web())
+        self._bump_used()
+        payload = _normalise_prediction(parsed, raw, used, home, away, pred)
+        payload["_model_used"] = used
+        payload["_digest"] = digest
         self.cache.put(key, payload)
         return payload, False
 

@@ -1,7 +1,7 @@
 """Settings: data, security and defaults."""
 import os
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel,
                                QLineEdit, QPushButton, QScrollArea, QSpinBox,
@@ -12,6 +12,23 @@ from ..live import LiveMonitor
 from ..security import MIN_LENGTH
 from . import theme
 from .widgets import card, cell, clear_crest_cache, make_table
+
+
+class _Worker(QThread):
+    """Runs a (state, progress) callable off the GUI thread."""
+    progress = Signal(str)
+    done = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, fn):
+        super().__init__()
+        self.fn = fn
+
+    def run(self):
+        try:
+            self.done.emit(self.fn(self.progress.emit))
+        except Exception as exc:
+            self.failed.emit(str(exc))
 
 
 class SettingsPage(QWidget):
@@ -145,6 +162,64 @@ class SettingsPage(QWidget):
         lay.addWidget(self.live_note)
         self.lay.addWidget(f)
 
+        # ---- v1.1: API keys (settings win over .env/environment per feed) --
+        f, lay = card("API keys")
+        key_note = QLabel("Leave a field blank to use the matching variable from "
+                         ".env (ProgramData\\LiCeR-720+\\.env) or the environment. "
+                         "Keys typed here are saved in licer_settings.json on this PC only.")
+        key_note.setObjectName("muted")
+        key_note.setWordWrap(True)
+        lay.addWidget(key_note)
+        self.ai_key_field = QLineEdit(state.settings.get("ai_api_key", ""))
+        self.ai_key_field.setEchoMode(QLineEdit.Password)
+        self.ai_key_field.setPlaceholderText("OpenRouter key (AI predictions)")
+        self.ai_key_field.editingFinished.connect(
+            lambda: state.set_setting("ai_api_key", self.ai_key_field.text().strip()))
+        lay.addWidget(self.ai_key_field)
+        self.odds_key_field = QLineEdit(state.settings.get("odds_api_key", ""))
+        self.odds_key_field.setEchoMode(QLineEdit.Password)
+        self.odds_key_field.setPlaceholderText("The Odds API key (free: the-odds-api.com)")
+        self.odds_key_field.editingFinished.connect(
+            lambda: state.set_setting("odds_api_key", self.odds_key_field.text().strip()))
+        lay.addWidget(self.odds_key_field)
+        budget_row = QHBoxLayout()
+        budget_row.addWidget(QLabel("Odds API monthly credit budget (guard):"))
+        self.odds_budget = QSpinBox()
+        self.odds_budget.setRange(0, 100000)
+        self.odds_budget.setValue(int(state.settings.get("odds_monthly_budget") or 500))
+        self.odds_budget.valueChanged.connect(
+            lambda v: state.set_setting("odds_monthly_budget", int(v)))
+        budget_row.addWidget(self.odds_budget)
+        budget_row.addStretch(1)
+        lay.addLayout(budget_row)
+        self.lay.addWidget(f)
+
+        # ---- v1.1: refresh data / fetch crests ------------------------------
+        f, lay = card("Data refresh")
+        refresh_note = QLabel("Refresh downloads the latest results (football-data.co.uk), "
+                              "upcoming fixtures and bookmaker odds into the data folder, "
+                              "then auto-settles tracked predictions. Each stage fails "
+                              "soft per league; existing files are kept on failure.")
+        refresh_note.setObjectName("muted")
+        refresh_note.setWordWrap(True)
+        lay.addWidget(refresh_note)
+        refresh_row = QHBoxLayout()
+        self.refresh_btn = QPushButton("Refresh data (results + fixtures + odds)")
+        self.refresh_btn.setObjectName("primary")
+        self.refresh_btn.clicked.connect(self._start_refresh)
+        refresh_row.addWidget(self.refresh_btn)
+        self.crests_btn = QPushButton("Fetch crests")
+        self.crests_btn.clicked.connect(self._start_crests)
+        refresh_row.addWidget(self.crests_btn)
+        refresh_row.addStretch(1)
+        lay.addLayout(refresh_row)
+        self.refresh_status = QLabel("")
+        self.refresh_status.setObjectName("muted")
+        self.refresh_status.setWordWrap(True)
+        lay.addWidget(self.refresh_status)
+        self._worker = None
+        self.lay.addWidget(f)
+
         # defaults
         f, lay = card("Defaults")
         r = QHBoxLayout()
@@ -168,6 +243,55 @@ class SettingsPage(QWidget):
         self.refresh()
 
     # ------------------------------------------------------------------
+    def _start_refresh(self):
+        if self._worker and self._worker.isRunning():
+            return
+        from .. import refresh as refresh_mod
+        self.refresh_btn.setEnabled(False)
+        self.refresh_status.setText("Refreshing... (results, fixtures, odds)")
+        self._worker = _Worker(lambda emit: refresh_mod.refresh_all(self.state, emit))
+        self._worker.progress.connect(lambda m: self.refresh_status.setText(m))
+        self._worker.done.connect(self._refresh_done)
+        self._worker.failed.connect(
+            lambda m: (self.refresh_status.setText(f"Refresh failed: {m}"),
+                       self.refresh_btn.setEnabled(True)))
+        self._worker.finished.connect(lambda: self.refresh_btn.setEnabled(True))
+        self._worker.start()
+
+    def _refresh_done(self, _result):
+        self.state.reload()
+        clear_crest_cache()
+        self.refresh()
+        self.on_reload()
+        self.refresh_status.setText("Refresh complete - data reloaded, tracked predictions auto-settled where results landed.")
+
+    def _start_crests(self):
+        if self._worker and self._worker.isRunning():
+            return
+        def job(emit):
+            from ..crest_fetch import fetch_all_crests
+            from ..live import stored_key as football_key
+            got, already, missing = fetch_all_crests(
+                self.state, football_key(self.state.settings), progress=emit)
+            return got, already, missing
+        self.crests_btn.setEnabled(False)
+        self.refresh_status.setText("Fetching crests (uses your API-Football key)...")
+        self._worker = _Worker(job)
+        self._worker.progress.connect(lambda m: self.refresh_status.setText(m))
+        self._worker.done.connect(self._crests_done)
+        self._worker.failed.connect(
+            lambda m: (self.refresh_status.setText(f"Crest fetch failed: {m}"),
+                       self.crests_btn.setEnabled(True)))
+        self._worker.finished.connect(lambda: self.crests_btn.setEnabled(True))
+        self._worker.start()
+
+    def _crests_done(self, result):
+        got, already, missing = result
+        clear_crest_cache()
+        self.refresh_status.setText(
+            f"Crests: {got} new, {already} already present, {len(missing)} missing "
+            f"(names listed in crests\\coverage_report.txt).")
+
     def _open(self, path):
         os.makedirs(path, exist_ok=True)
         QDesktopServices.openUrl(QUrl.fromLocalFile(path))

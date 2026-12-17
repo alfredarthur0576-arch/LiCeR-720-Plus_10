@@ -13,7 +13,7 @@ try:
 except Exception:  # pragma: no cover
     QSvgRenderer = None
 
-from ..config import ASSETS_DIR, CRESTS_DIR
+from ..config import ASSETS_DIR, CRESTS_DIR, DIV_FLAG, FLAGS_DIR
 from . import theme
 
 
@@ -33,6 +33,44 @@ def initials(name):
 
 
 _cache = {}
+
+# team -> division registry, populated once from AppState (see
+# register_team_divs). Lets crest_pixmap pick the right country flag for the
+# fallback without threading div through every call site. Domestic leagues
+# win over CL for the same club (a Champions League club's flag is its
+# domestic country's anyway).
+_team_div = {}
+
+
+def register_team_divs(state):
+    _team_div.clear()
+    try:
+        divs = [d for d in state.leagues() if d != "CL"] + \
+               [d for d in state.leagues() if d == "CL"]
+        for div in divs:
+            for t in state.teams(div):
+                _team_div.setdefault(t, div)
+    except Exception:
+        pass
+    _cache.clear()
+
+
+def _flag_pixmap(team, size):
+    """Country flag for the team's league, or None (CL/club unknown)."""
+    div = _team_div.get(team)
+    code = DIV_FLAG.get(div or "")
+    if not code:
+        return None
+    path = os.path.join(FLAGS_DIR, code + ".png")
+    if not os.path.exists(path):
+        return None
+    try:
+        pm = QPixmap(path)
+        if pm.isNull():
+            return None
+        return pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    except Exception:
+        return None
 
 
 def _badge(team, size):
@@ -88,7 +126,8 @@ def crest_pixmap(team, size=40):
             except Exception:
                 pm = None
     if pm is None:
-        pm = _badge(team, size)
+        # Fallback chain (v1.1): real badge -> league country flag -> initials.
+        pm = _flag_pixmap(team, size) or _badge(team, size)
     _cache[key] = pm
     return pm
 

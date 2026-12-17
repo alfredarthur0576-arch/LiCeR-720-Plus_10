@@ -4,6 +4,7 @@ import difflib
 import glob
 import os
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Dict, List, Optional
@@ -282,6 +283,25 @@ def resolve_team(name, candidates):
         return low[name.lower()]
     hit = difflib.get_close_matches(name.lower(), list(low), n=1, cutoff=0.72)
     return low[hit[0]] if hit else None
+
+
+_FOLD_MAP = str.maketrans({
+    "ı": "i", "İ": "i", "ø": "o", "Ø": "o", "đ": "d", "Đ": "d",
+    "ð": "d", "Ð": "d", "ł": "l", "Ł": "l", "ß": "ss",
+    "æ": "ae", "Æ": "ae", "œ": "oe", "Œ": "oe",
+})
+
+
+def _fold(text):
+    """Lower-case, accents transliterated, collapsed to single spaces.
+
+    Used to match provider team names (API-Football/Odds API/TheSportsDB
+    spellings) onto the app's own club names. Referenced by oddsfeed and
+    crest_fetch; defined here so it exists exactly once."""
+    folded = "".join(c for c in unicodedata.normalize("NFKD", text or "")
+                     if not unicodedata.combining(c))
+    folded = folded.translate(_FOLD_MAP).lower()
+    return " ".join(re.findall(r"[a-z0-9]+", folded))
 
 
 def crest_slug(name):

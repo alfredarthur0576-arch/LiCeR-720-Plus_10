@@ -71,7 +71,7 @@ def main():
         div = state.leagues()[0]
         teams = state.teams(div)
         win.picker.select(div=div, home=teams[0], away=teams[1])
-        for i in range(6):
+        for i in range(7):  # every NAV page builds (v1.1 added Performance)
             win.go(i)
             app.processEvents()
         win.go(1)

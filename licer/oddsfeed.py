@@ -79,9 +79,9 @@ def stored_key(settings):
 
 def _get(path, api_key, params=None, timeout=15):
     url = BASE + path
-    if params:
-        url += "?" + urllib.parse.urlencode(
-            {**params, "apiKey": api_key})
+    # apiKey must ride on EVERY request - /sports included (it previously
+    # went out unauthenticated whenever no other params were passed).
+    url += "?" + urllib.parse.urlencode({**(params or {}), "apiKey": api_key})
     req = urllib.request.Request(url, headers={"User-Agent": "LiCeR-720+"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

@@ -1,5 +1,7 @@
 """Predictions page."""
-from PySide6.QtCore import Qt, Signal
+import json
+
+from PySide6.QtCore import QThread, Qt, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QDoubleSpinBox, QHBoxLayout,
                                QLabel, QPushButton, QScrollArea, QVBoxLayout,
@@ -31,6 +33,24 @@ def stat_box(value, caption):
     return w
 
 
+class _AIPredictThread(QThread):
+    """Asks the AI for its own prediction off the GUI thread."""
+    done = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, state, div, home, away, match_date, pred):
+        super().__init__()
+        self.state, self.args = state, (div, home, away, match_date, pred)
+
+    def run(self):
+        try:
+            from ..ai import AIService
+            payload, _cached = AIService(self.state).predict(*self.args)
+            self.done.emit(payload)
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+
 class PredictionsPage(QWidget):
     historyChanged = Signal()
 
@@ -42,6 +62,9 @@ class PredictionsPage(QWidget):
         self.row_map = {}
         self.spins = {}
         self.table = None
+        self._ai_thread = None
+        self._ai_payload = None
+        self._ai_snap_id = None
 
         root = QVBoxLayout(self)
         root.setContentsMargins(18, 8, 18, 12)
@@ -125,6 +148,31 @@ class PredictionsPage(QWidget):
             lay.addWidget(w)
         self.body_lay.addWidget(f)
 
+        # -- AI prediction (v1.1): its own pick, pinned once made -------------
+        self._ai_payload, self._ai_snap_id = None, None
+        f, lay = card("AI prediction")
+        ai_row = QHBoxLayout()
+        self.ai_btn = QPushButton("Ask AI to predict this match")
+        self.ai_btn.clicked.connect(self._ask_ai)
+        ai_row.addWidget(self.ai_btn)
+        self.ai_track_btn = QPushButton("Track AI pick")
+        self.ai_track_btn.setEnabled(False)
+        self.ai_track_btn.clicked.connect(self._track_ai_pick)
+        ai_row.addWidget(self.ai_track_btn)
+        ai_row.addStretch(1)
+        lay.addLayout(ai_row)
+        self.ai_status = QLabel("The statistical model above stays the "
+                                "independent benchmark. Asking the AI pins its "
+                                "prediction to this data - it will not change "
+                                "unless you explicitly re-ask after new results.")
+        self.ai_status.setObjectName("muted")
+        self.ai_status.setWordWrap(True)
+        lay.addWidget(self.ai_status)
+        self.ai_result = QLabel("")
+        self.ai_result.setWordWrap(True)
+        lay.addWidget(self.ai_result)
+        self.body_lay.addWidget(f)
+
         # -- result bars -------------------------------------------------------
         rows = pred["rows"]
         f, lay = card("Match result")
@@ -182,7 +230,7 @@ class PredictionsPage(QWidget):
         self.stake.setValue(float(self.state.settings.get("default_stake", 0.0)))
         self.stake.setSpecialValueText("0 (just track)")
         bar.addWidget(self.stake)
-        b1 = QPushButton("Add selected rows to History")
+        b1 = QPushButton("Track selected rows")
         b1.setObjectName("primary")
         b1.clicked.connect(self.add_selected)
         b2 = QPushButton("Add rows where I typed odds")
@@ -228,6 +276,11 @@ class PredictionsPage(QWidget):
             spin.setDecimals(2)
             spin.setSingleStep(0.05)
             spin.setSpecialValueText(" ")
+            # Prefill from the Odds API fetch when this fixture was priced
+            # (typed odds still override freely - the spin is editable).
+            prefill = self._fixture_price(r)
+            if prefill and prefill > 1.0:
+                spin.setValue(prefill)
             spin.valueChanged.connect(lambda v, row=rr: self._odds_changed(row))
             t.setCellWidget(rr, 3, spin)
             t.setItem(rr, 4, cell("", "r", bold=True))
@@ -274,6 +327,112 @@ class PredictionsPage(QWidget):
             "(they were sharper than the model in our tests).")
 
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    def _fixture_price(self, r):
+        """Bookmaker price for this market/selection if the fixture file
+        carries one (Odds API fetch or football-data B365/Avg columns)."""
+        if self.pred is None:
+            return None
+        p = self.pred
+        for m in self.state.fixtures:
+            if m.div == p["div"] and m.home == p["home"] and m.away == p["away"]:
+                prices = m.mkt or m.b365 or {}
+                if r["code"] == "1X2":
+                    return prices.get(r["sel"])
+                if r["code"] == "OU2.5":
+                    return prices.get("O2.5" if r["sel"] == "Over" else "U2.5")
+                return None
+        return None
+
+    def _data_asof(self):
+        return self.state.asof.isoformat() if self.state.asof else None
+
+    # -- AI panel -------------------------------------------------------
+    def _ask_ai(self):
+        if self.pred is None or (self._ai_thread and self._ai_thread.isRunning()):
+            return
+        p = self.pred
+        # Already pinned for this exact data? predict() serves the cache and
+        # _ai_done re-saves a fresh snapshot row only when the digest moved.
+        self.ai_btn.setEnabled(False)
+        self.ai_status.setText("Asking the AI (temperature 0 - same data, same answer)...")
+        self._ai_thread = _AIPredictThread(
+            self.state, p["div"], p["home"], p["away"], self.match_date, p)
+        self._ai_thread.done.connect(self._ai_done)
+        self._ai_thread.failed.connect(self._ai_failed)
+        self._ai_thread.finished.connect(lambda: self.ai_btn.setEnabled(True))
+        self._ai_thread.start()
+
+    def _ai_failed(self, msg):
+        self.ai_status.setText(f"AI request failed: {msg}")
+
+    def _ai_done(self, payload):
+        self._ai_payload = payload
+        p = self.pred
+        asof = self._data_asof()
+        # Persist an immutable snapshot (once per digest+model: the latest
+        # lookup prevents duplicates when the cached answer is re-shown).
+        prev = self.state.history.latest_ai_prediction(
+            p["div"], p["home"], p["away"], self.match_date,
+            digest=payload.get("_digest"))
+        if prev is None:
+            self._ai_snap_id = self.state.history.save_ai_prediction(
+                p["div"], p["home"], p["away"], self.match_date,
+                payload.get("_digest") or "", self.state.settings.get("ai_model"),
+                payload.get("_model_used") or payload.get("model"),
+                payload.get("p_home"), payload.get("p_draw"), payload.get("p_away"),
+                payload.get("pick"), None, payload.get("top_scoreline"),
+                payload.get("verdict"), json.dumps(payload, default=str),
+                data_asof=asof, params_hash=self.state.params_hash())
+        else:
+            self._ai_snap_id = prev["id"]
+        pick = payload.get("pick") or "?"
+        label = {"1": p["home"], "X": "Draw", "2": p["away"]}.get(pick, pick)
+        probs = {k: payload.get(k) for k in ("p_home", "p_draw", "p_away")}
+        pick_prob = {"1": probs["p_home"], "X": probs["p_draw"],
+                     "2": probs["p_away"]}.get(pick)
+        lines = [
+            f"AI pick: {label}  ({(pick_prob or 0) * 100:.0f}%)  |  "
+            f"1X2 AI: {probs['p_home'] * 100:.0f}% / {probs['p_draw'] * 100:.0f}% / {probs['p_away'] * 100:.0f}%  |  "
+            f"Model: {(p.get('p_home') or 0) * 100:.0f}% / {(p.get('p_draw') or 0) * 100:.0f}% / {(p.get('p_away') or 0) * 100:.0f}%",
+            payload.get("verdict") or "",
+        ]
+        if payload.get("top_scoreline"):
+            lines.append(f"Most likely scoreline (AI): {payload['top_scoreline']}")
+        for pt in (payload.get("points") or [])[:3]:
+            lines.append(f"• {pt}")
+        risks = payload.get("risks") or []
+        if risks:
+            lines.append("Risks: " + "; ".join(str(r) for r in risks[:3]))
+        self.ai_result.setText("\n".join(x for x in lines if x))
+        self.ai_status.setText(
+            f"Pinned · model {payload.get('_model_used') or payload.get('model')} · "
+            f"data as of {asof or 'n/a'} · snapshot #{self._ai_snap_id}")
+        self.ai_track_btn.setEnabled(True)
+
+    def _track_ai_pick(self):
+        payload, p = self._ai_payload, self.pred
+        if not payload or p is None:
+            return
+        pick = payload.get("pick")
+        prob = {"1": payload.get("p_home"), "X": payload.get("p_draw"),
+                "2": payload.get("p_away")}.get(pick)
+        label = {"1": p["home"], "X": "Draw", "2": p["away"]}.get(pick, pick)
+        odds = None
+        for rr, r in self.row_map.items():
+            if r["code"] == "1X2" and r["sel"] == pick and self.spins[rr].value() > 1.0:
+                odds = self.spins[rr].value()
+                break
+        self.state.history.add(
+            p["div"], p["league"], p["home"], p["away"], self.match_date,
+            "1X2", "AI prediction", pick, f"AI: {label}", prob,
+            odds, self.stake.value() if self.stake else 0.0,
+            source="ai", ai_snapshot_id=self._ai_snap_id,
+            fair_odds=(1.0 / prob if prob else None),
+            data_asof=self._data_asof(), params_hash=self.state.params_hash())
+        self.status.setText(f"Tracked AI pick: {label}. See Performance page.")
+        self.historyChanged.emit()
+
     def _save(self, only_with_odds):
         if self.pred is None or self.table is None:
             return
@@ -288,10 +447,14 @@ class PredictionsPage(QWidget):
             if r is None:
                 continue
             odds = self.spins[rr].value()
+            src = "odds_api" if (odds > 1.0 and self._fixture_price(r)) else "manual"
             self.state.history.add(
                 p["div"], p["league"], p["home"], p["away"], self.match_date,
                 r["code"], r["group"], r["sel"], r["label"], r["prob"],
-                odds if odds > 1.0 else None, self.stake.value())
+                odds if odds > 1.0 else None, self.stake.value(),
+                source=src,
+                fair_odds=(1.0 / r["prob"] if r["prob"] else None),
+                data_asof=self._data_asof(), params_hash=self.state.params_hash())
             n += 1
         if n:
             self.status.setText(f"Added {n} selection(s) to History.")

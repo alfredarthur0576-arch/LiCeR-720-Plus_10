@@ -48,17 +48,60 @@ def ensure_user_data():
         dst = os.path.join(USER_DATA_DIR, sub)
         os.makedirs(dst, exist_ok=True)
         if os.path.isdir(src):
-            for name in os.listdir(src):
-                s, d = os.path.join(src, name), os.path.join(dst, name)
-                if os.path.isfile(s) and not os.path.exists(d):
-                    try:
-                        shutil.copy2(s, d)
-                    except OSError:
-                        pass
+            for root, _dirs, files in os.walk(src):
+                rel = os.path.relpath(root, src)
+                for name in files:
+                    s = os.path.join(root, name)
+                    d = os.path.normpath(os.path.join(dst, rel, name))
+                    if not os.path.exists(d):
+                        try:
+                            os.makedirs(os.path.dirname(d), exist_ok=True)
+                            shutil.copy2(s, d)
+                        except OSError:
+                            pass
     os.makedirs(os.path.join(USER_DATA_DIR, "Logs"), exist_ok=True)
+    # First-run .env (keys only; the installer also seeds it). Never overwrite.
+    _env_dst = os.path.join(USER_DATA_DIR, ".env")
+    _env_src = os.path.join(RESOURCE_DIR, ".env.example")
+    if not os.path.exists(_env_dst) and os.path.isfile(_env_src):
+        try:
+            shutil.copy2(_env_src, _env_dst)
+        except OSError:
+            pass
+
+
+def load_env_files():
+    """Load KEY=value pairs from USER_DATA_DIR/.env (then BASE_DIR/.env in
+    source runs) into os.environ WITHOUT overriding real env vars.
+
+    The installed app's writable home is ProgramData, so a .env dropped in
+    the repo folder is invisible to it - this is the loader that fixes that.
+    Settings fields still win inside the individual stored_key() helpers
+    (they check the environment first, then settings)."""
+    candidates = [os.path.join(USER_DATA_DIR, ".env")]
+    base_env = os.path.join(BASE_DIR, ".env")
+    if os.path.abspath(base_env) != os.path.abspath(candidates[0]):
+        candidates.append(base_env)
+    for path in candidates:
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    key, _, val = line.partition("=")
+                    key, val = key.strip(), val.strip().strip('"').strip("'")
+                    if key and key not in os.environ:
+                        os.environ[key] = val
+        except OSError:
+            pass
+        break  # first existing file wins
 
 
 ensure_user_data()
+load_env_files()
 
 DATA_DIR = os.path.join(USER_DATA_DIR, "data")
 CRESTS_DIR = os.path.join(USER_DATA_DIR, "crests")
@@ -129,6 +172,27 @@ LEAGUE_DIR = os.path.join(RESOURCE_DIR, "leagues")
 LEAGUE_MANIFEST = os.path.join(LEAGUE_DIR, "manifest.json")
 
 FIXTURES_FILE = "_upcoming_fixtures.csv"
+
+# TheSportsDB league search names (ids are resolved at runtime from
+# search_all_leagues.php - hardcoding numeric ids guessed from memory is how
+# silently-wrong fixtures happen). CL has no domestic season round payload of
+# the same shape; fetch_cl_fixtures.py handles it separately.
+THESPORTSDB_LEAGUE_NAMES = {
+    "E0": "English Premier League", "SP1": "Spanish La Liga",
+    "I1": "Italian Serie A", "D1": "German Bundesliga",
+    "F1": "French Ligue 1", "SC0": "Scottish Premiership",
+    "T1": "Turkish Super Lig", "B1": "Belgian Pro League",
+    "P1": "Portuguese Primeira Liga", "N1": "Dutch Eredivisie",
+}
+
+# Division -> country flag code (flagcdn codes; gb-eng/gb-sct are the
+# constituent-country flags flagcdn serves). CL has no single country.
+DIV_FLAG = {
+    "E0": "gb-eng", "SP1": "es", "I1": "it", "D1": "de", "F1": "fr",
+    "SC0": "gb-sct", "T1": "tr", "B1": "be", "P1": "pt", "N1": "nl",
+    "G1": "gr", "DNK": "dk", "SWZ": "ch",
+}
+FLAGS_DIR = os.path.join(CRESTS_DIR, "flags")
 
 # Logo tooling (tools/make_web_logo.py): logo.jpeg sits in BASE_DIR,
 # assets/logo.svg is the fallback; GOLD matches the theme's brand yellow.
