@@ -4,7 +4,7 @@ import sys
 from collections import OrderedDict
 
 APP_NAME = "LiCeR-720+"
-VERSION = "1.1.5"
+VERSION = "1.1.6"
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
