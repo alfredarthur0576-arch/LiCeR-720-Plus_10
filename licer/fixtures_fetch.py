@@ -134,6 +134,10 @@ def _fixtures_from_espn(state, div, progress):
                 (ev.get("date") or "").replace("Z", "+00:00"))
         except ValueError:
             continue
+        # ESPN's scoreboard also returns the competition's recent results;
+        # those are played matches, not upcoming fixtures.
+        if when.date() < datetime.date.today():
+            continue
         out = {f: "" for f in FIELDS}
         out.update({"Div": div, "Date": when.strftime("%d/%m/%Y"),
                     "Time": when.strftime("%H:%M"),
@@ -152,7 +156,14 @@ def fetch_upcoming(state, progress=lambda m: None):
         if extra:
             by_div[div] = extra
             progress(f"Fixtures: ESPN filled {div} ({LEAGUES.get(div, div)}) with {len(extra)}.")
-    rows = [r for v in by_div.values() for r in v]
+    # Only today and later count as upcoming, whichever source supplied the row.
+    today = datetime.date.today()
+    def _upcoming(r):
+        try:
+            return datetime.datetime.strptime(r["Date"], "%d/%m/%Y").date() >= today
+        except ValueError:
+            return False
+    rows = [r for v in by_div.values() for r in v if _upcoming(r)]
     rows.sort(key=lambda r: (r["Date"], r["Div"], r["Time"]))
     # sort by real date, not the dd/mm/yyyy string
     def _key(r):
