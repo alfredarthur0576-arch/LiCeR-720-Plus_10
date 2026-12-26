@@ -338,6 +338,14 @@ def make_table(headers, stretch=None):
     t.setEditTriggers(QAbstractItemView.NoEditTriggers)
     t.setSelectionBehavior(QAbstractItemView.SelectRows)
     t.setShowGrid(False)
+    # Tables built here are shown at their full height inside a page-level
+    # QScrollArea (setWidgetResizable). Letting the table keep its own vertical
+    # scrollbar creates nested QAbstractScrollAreas: on Qt 6, wheel events at
+    # the bottom of the outer scroll area can drive QTableView::updateGeometries
+    # and the scrollbar's queued geometry events into an infinite loop, freezing
+    # the GUI at full CPU. These tables never need an inner vertical bar, so
+    # turn it off and let the page scroll area own all vertical scrolling.
+    t.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     hdr = t.horizontalHeader()
     hdr.setStretchLastSection(True)
     if stretch is not None:
